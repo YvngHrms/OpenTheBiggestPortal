@@ -9,7 +9,7 @@ local function confirm(action: string)
 	local state = table.freeze(Economy.snapshot(session))
 	local goal = assert(Guide.update(guide, state, action))
 	for k, value in Economy.snapshot(session) :: any do
-		assert((state :: any)[k] == value)
+		if k ~= "offers" then assert((state :: any)[k] == value) end
 	end
 	return goal
 end

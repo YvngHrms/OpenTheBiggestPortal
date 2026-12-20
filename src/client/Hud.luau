@@ -50,6 +50,7 @@ local purple = Color3.fromRGB(211, 166, 255)
 local offset = UDim2.fromOffset
 
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local UpgradePanel = require(script.Parent:WaitForChild("UpgradePanel"))
 local Hud = {}
 
 local function box(parent, name, x, y, w, h, color, radius, isButton)
@@ -267,8 +268,11 @@ function Hud.create(playerGui, lab, reach, request)
 	local pulse = station(lab.Pulse, Enum.KeyCode.E, Enum.KeyCode.ButtonX, function()
 		request("Pulse")
 	end)
+	local openPanel
 	local upgrade = station(lab.Upgrade, Enum.KeyCode.Q, Enum.KeyCode.ButtonY, function()
-		if current.energy < current.price then
+		if current.level > 1 then
+			if guide.hidden then openPanel(current, text == spanish) end
+		elseif current.energy < current.price then
 			if card.Visible then
 				local prior = detail.Text
 				local hint = text.need:format(current.price - current.energy)
@@ -287,8 +291,26 @@ function Hud.create(playerGui, lab, reach, request)
 	pulse.MaxActivationDistance = reach
 	upgrade.MaxActivationDistance = reach
 
+	local renderPanel
+	openPanel, renderPanel = UpgradePanel.create(screen, upgrade, request, box, label, {
+		ink = ink, panel = panel, white = white, cyan = cyan, purple = purple, muted = muted,
+	})
+	local function updateTitles(state)
+		pulse.ActionText = text.pulse
+		pulse.ObjectText = text.gain:format(state.pulse)
+		rate.Text = ("+%d/s"):format(state.rate)
+		if state.level == 1 then
+			upgrade.ActionText = text.upgrade
+			upgrade.ObjectText = text.price:format(state.price, state.autoRate)
+		else
+			upgrade.ActionText = if text == spanish then "MEJORAS" else "UPGRADES"
+			upgrade.ObjectText = if text == spanish then "Laboratorio" else "Laboratory"
+		end
+	end
+
 	local function hideGuide()
 		Onboarding.finish(guide)
+		upgrade.Enabled = guide.hidden
 		trail.destroy()
 		card.Visible = false
 		marker.Enabled = false
@@ -376,15 +398,12 @@ function Hud.create(playerGui, lab, reach, request)
 		local previous = current
 		current = state
 		if not previous or previous.level ~= state.level then
-			pulse.ActionText = text.pulse
-			pulse.ObjectText = text.gain:format(state.pulse)
-			upgrade.ActionText = text.upgrade
-			upgrade.ObjectText = text.price:format(state.price, state.autoRate)
-			upgrade.Enabled = state.level == 1
+			upgrade.Enabled = state.level == 1 or guide.hidden
 			pulse.Enabled = true
-			rate.Text = ("+%d/s"):format(state.rate)
 			badge.Visible = false
 		end
+		updateTitles(state)
+		renderPanel(state, text == spanish, action)
 		updateGuide(state, action)
 		energy.Text = tostring(state.energy)
 		if previous and state.energy > previous.energy then
@@ -409,10 +428,8 @@ function Hud.create(playerGui, lab, reach, request)
 		energyTitle.Text, matterTitle.Text = text.energy, text.matter
 		badge.Visible = false
 		if current then
-			pulse.ActionText = text.pulse
-			pulse.ObjectText = text.gain:format(current.pulse)
-			upgrade.ActionText = text.upgrade
-			upgrade.ObjectText = text.price:format(current.price, current.autoRate)
+			updateTitles(current)
+			renderPanel(current, text == spanish)
 			draw()
 		end
 	end)

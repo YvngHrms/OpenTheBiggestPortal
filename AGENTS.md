@@ -1,5 +1,6 @@
 # OPEN THE BIGGEST PORTAL!
 
+- Antes de cualquier trabajo económico consulta [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md).
 - Para escenarios, gráficos, interfaces, efectos y sonido, sigue [ART_DIRECTION.md](ART_DIRECTION.md). Aplica solo la subfase autorizada.
 - Trabaja en español, con cambios pequeños en Luau y Rojo. El código fuente está en `src/` y el mapa en `default.project.json`. Regenera siempre `build/Portal.rbxlx` sin crear versiones numeradas. No edites ese resultado a mano.
 - Consulta primero [PROGRESS.md](PROGRESS.md) y la tarea activa de [ROADMAP.md](ROADMAP.md). Lee solo los archivos pertinentes. Detente al acabar cada bloque hasta recibir aprobación.

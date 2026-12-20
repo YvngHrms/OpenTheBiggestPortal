@@ -11,6 +11,8 @@ Una casilla marcada indica que existe evidencia en [TESTING.md](TESTING.md). Sol
 
 ## 1. Prototipo vertical
 
+Experiencia aprobada por el usuario. Las casillas pendientes conservan comprobaciones técnicas específicas.
+
 ### 1.1 Integración 3D
 
 - [x] Verificar la economía de pulsos, extracción, compra única y producción en sesión con pruebas Luau.
@@ -48,10 +50,41 @@ Una casilla marcada indica que existe evidencia en [TESTING.md](TESTING.md). Sol
 
 ## 2. Economía y progresión
 
-- [ ] Medir el tiempo hasta la primera compra con distintas frecuencias de pulso.
-- [ ] Probar una primera rama de mejoras con dos elecciones y costes verificables.
-- [ ] Ensayar cifras grandes y comprobar formato, límites y redondeo.
-- [ ] Integrar las diez evoluciones una por entrega, validando umbral y silueta de cada una.
+### 2.1 Diseño económico
+
+- [x] Documentar decisiones, fórmulas, límites y objetivos provisionales en [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md).
+
+### 2.2 Fundamentos económicos y números grandes · parcial
+
+- [x] Centralizar configuraciones iniciales y verificar que se conserva la economía del tutorial.
+- [ ] Definir representación y migración. Probar límites, sufijos, precisión y redondeo.
+
+### 2.3 Sistema modular de mejoras · parcial
+
+- [x] Probar dos ramas repetibles, precios, máximos, aislamiento y producción.
+- [ ] Validar en Play terminal, proximidad, rechazos, controles y efectos de compra en ambos idiomas.
+- [ ] Ampliar el catálogo y comprobar requisitos de mejoras únicas y permanentes cuando proceda.
+
+### 2.4 Árboles tecnológicos y ramas estratégicas
+
+- [ ] Probar dos rutas de inversión sin exclusiones permanentes.
+
+### 2.5 Evoluciones del portal
+
+- [ ] Simular requisitos e integrar las etapas 3–10 una por entrega, validando capacidad y silueta de cada una.
+
+### 2.6 Fabricación y utilidad de materia dimensional
+
+- [ ] Probar una receta directa con consumo único de materia.
+
+### 2.7 Compras múltiples y máxima disponible
+
+- [ ] Comparar el coste de compras agrupadas con las unitarias y probar el límite asequible.
+
+### 2.8 Simulación y equilibrio económico
+
+- [x] Comparar cuatro estrategias locales a 1,5 pulsos/s.
+- [ ] Medir tiempo hasta la primera compra a distintas frecuencias y revisar progresión activa frente a pasiva.
 
 ## 3. Automatización
 
@@ -103,7 +136,12 @@ Una casilla marcada indica que existe evidencia en [TESTING.md](TESTING.md). Sol
 - [ ] Comparar retorno y comprensión de la progresión entre dos pruebas acotadas.
 - [ ] Revisar precios cosméticos y comprobar que la progresión gratuita se mantiene.
 
-## 11. Publicación
+## 11. Revisión creativa del desarrollador
+
+- [ ] Jugar sesiones extensas, registrar problemas y proponer mejoras propias.
+- [ ] Evaluar cada propuesta, priorizar cambios y comprobar las correcciones antes del lanzamiento.
+
+## 12. Publicación
 
 - [ ] Verificar permisos de recursos, idiomas, fichas y dispositivos en una versión privada.
 - [ ] Ensayar la restauración de la versión anterior.

@@ -28,6 +28,7 @@ end
 
 local function canOperate(player, action)
 	local lab = labs[player]
+	if Economy.isRepeatable(action) then action = "Upgrade" end
 	if not lab or (action ~= "Pulse" and action ~= "Upgrade") then
 		return false
 	end
@@ -55,7 +56,8 @@ remote.OnServerEvent:Connect(function(player, action, ...)
 		sessions[player] = state
 	end
 
-	if Economy.request(state, os.clock(), action, ...) then
+	local now = os.clock()
+	if Economy.request(state, now, action, ...) then
 		if action == "Upgrade" then
 			labs[player].Seal.Size = Vector3.new(1.65, 4.5, 4.5)
 		end

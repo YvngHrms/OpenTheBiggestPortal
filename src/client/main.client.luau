@@ -32,7 +32,8 @@ remote.OnClientEvent:Connect(function(state, action)
 	render(state, action)
 	showCharge(state.charge / state.threshold)
 	updatePortal(state.level, extracted, action == "Pulse")
-	Audio.confirm(state.level, extracted, action)
+	local purchase = action == "Power" or action == "Output"
+	Audio.confirm(state.level, extracted and not purchase, if purchase then "Upgrade" else action)
 end)
 
 -- Retry only during startup if the server is still waiting for player presence.
