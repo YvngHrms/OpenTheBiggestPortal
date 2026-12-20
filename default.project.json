@@ -1,0 +1,28 @@
+{
+  "name": "OpenTheBiggestPortal",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "PlayerScriptsUseInputActionSystem": "Enabled" }
+    },
+    "ReplicatedStorage": {
+      "PortalEvent": { "$className": "RemoteEvent" }
+    },
+    "ServerScriptService": {
+      "PortalServer": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "PortalClient": { "$path": "src/client" }
+      }
+    },
+    "SoundService": {
+      "PortalAudio": {
+        "$className": "Folder",
+        "Pulse": { "$className": "AudioPlayer" },
+        "Extract": { "$className": "AudioPlayer" },
+        "Upgrade": { "$className": "AudioPlayer" }
+      }
+    }
+  }
+}

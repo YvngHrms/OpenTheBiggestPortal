@@ -1,0 +1,79 @@
+# Roadmap
+
+Una casilla marcada indica que existe evidencia en [TESTING.md](TESTING.md). Solo se trabaja en el bloque autorizado.
+
+## 0. Infraestructura
+
+- [x] Comprobar carpeta, origen Git y versión de Rojo.
+- [x] Compilar Luau, generar el lugar y comprobar las rutas del servidor, cliente, evento y audio en el XML.
+- [x] Ejecutar pruebas locales de lógica y encuadre con Luau.
+- [ ] Abrir el lugar en Studio y verificar la sincronización de un cambio de prueba con Rojo.
+
+## 1. Prototipo vertical · bloque actual
+
+- [x] Verificar la economía de pulsos, extracción, compra única y producción en sesión con pruebas Luau.
+- [x] Comprobar el aislamiento y la limpieza de dos sesiones con servicios simulados.
+- [x] Comprobar matemáticamente el espacio del HUD y del portal en ocho resoluciones.
+- [ ] Validar en Play el laboratorio, el giro de los anillos y la primera extracción al quinto pulso.
+- [ ] Comprar la ampliación y observar el crecimiento, el cambio de potencia y cinco segundos de producción.
+- [ ] Probar los controles en PC, móvil y mando, y los textos en inglés y español.
+- [ ] Repetir con dos clientes reales y confirmar saldos independientes.
+- [ ] Asignar y escuchar los tres efectos de [ASSETS.md](ASSETS.md). Confirmar que no se duplican.
+
+## 2. Economía y progresión
+
+- [ ] Medir el tiempo hasta la primera compra con distintas frecuencias de pulso.
+- [ ] Probar una primera rama de mejoras con dos elecciones y costes verificables.
+- [ ] Ensayar cifras grandes y comprobar formato, límites y redondeo.
+- [ ] Integrar las diez evoluciones una por entrega, validando umbral y silueta de cada una.
+
+## 3. Automatización
+
+- [ ] Fabricar una máquina con materia y verificar el gasto una sola vez.
+- [ ] Asignar y retirar un trabajador y comprobar la diferencia de producción.
+
+## 4. Mundo y dimensiones
+
+- [ ] Probar el recorrido laboratorio → primera dimensión → laboratorio.
+- [ ] Incorporar las dimensiones 2 a 6 por separado, con acceso, extracción y regreso probados en cada entrega.
+
+## 5. Persistencia
+
+- [ ] Probar guardado y recuperación de una sesión y un fallo de lectura.
+- [ ] Verificar una migración sin pérdida de recursos.
+- [ ] Simular ausencias de 0, 1 y 25 horas. Limitar a 24 y evitar cobros repetidos.
+
+## 6. Endgame y coleccionismo
+
+- [ ] Validar una ascensión, su reinicio y la concesión única de esencia.
+- [ ] Probar la compra de una mejora permanente y después el segundo prestigio.
+- [ ] Registrar artefactos de diferente rareza y exhibirlos en el museo.
+- [ ] Completar una misión y desbloquear un logro sin duplicar la recompensa.
+
+## 7. Multijugador
+
+- [ ] Sumar aportes de dos jugadores al megaportal y validar el reparto al desconectarse uno.
+- [ ] Comparar el orden de una clasificación con datos de control.
+
+## 8. Monetización
+
+- [ ] Equipar y quitar un cosmético, verificando que la producción no cambia.
+- [ ] Validar una compra de prueba y su reintento sin entrega duplicada.
+
+## 9. Pulido integral
+
+- [ ] Medir el rendimiento del portal con partículas en móvil.
+- [ ] Probar música, efectos y ajustes de volumen con recursos autorizados.
+- [ ] Revisar cada pantalla en ambos idiomas y con los tres tipos de control.
+
+## 10. Validación comercial
+
+- [ ] Observar dónde abandonan los jugadores antes de la primera ampliación.
+- [ ] Comparar retorno y comprensión de la progresión entre dos pruebas acotadas.
+- [ ] Revisar precios cosméticos y comprobar que la progresión gratuita se mantiene.
+
+## 11. Publicación
+
+- [ ] Verificar permisos de recursos, idiomas, fichas y dispositivos en una versión privada.
+- [ ] Ensayar la restauración de la versión anterior.
+- [ ] Publicar solo con autorización y comprobar acceso y primer ciclo en producción.

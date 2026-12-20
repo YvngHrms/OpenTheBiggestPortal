@@ -1,0 +1,9 @@
+# OPEN THE BIGGEST PORTAL!
+
+- Trabaja en español, con cambios pequeños en Luau y Rojo. El código fuente está en `src/` y el mapa en `default.project.json`. Regenera `build/` cuando haga falta. No edites ese resultado a mano.
+- Consulta primero [PROGRESS.md](PROGRESS.md) y la tarea activa de [ROADMAP.md](ROADMAP.md). Lee solo los archivos pertinentes. Detente al acabar cada bloque hasta recibir aprobación.
+- No uses Computer Use, ratón, capturas ni agentes secundarios. El usuario revisa lo visual. Evita dependencias, cambios masivos y reproducir archivos en el chat.
+- Las sesiones, límites, precios, compras y recompensas pertenecen al servidor. El cliente presenta el estado confirmado y envía solo intenciones. Prueba entradas inválidas y estados separados.
+- Mantén la economía comprobable con Luau fuera de Studio. Actualiza las dos versiones de texto del HUD y revisa táctil, teclado y mando al cambiar la interfaz.
+- No inventes IDs. Documenta cada recurso faltante en [ASSETS.md](ASSETS.md). Conserva el juego utilizable sin sonido.
+- Ejecuta las pruebas pertinentes de [TESTING.md](TESTING.md). Registra resultados y pendientes allí y el estado del bloque en PROGRESS.md. Marca en el roadmap solo lo verificado. No publiques ni subas cambios sin autorización.
