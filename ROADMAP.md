@@ -36,8 +36,15 @@ Una casilla marcada indica que existe evidencia en [TESTING.md](TESTING.md). Sol
 
 - [x] Asignar seis audios gratuitos y comprobar carga y reproducción local en Play.
 - [x] Verificar exclusión de pulso y extracción, activación del generador y mezcla por canales.
-- [ ] Escuchar bucles y efectos, evaluar distancia y ajustar los niveles.
+- [x] Calidad auditiva aprobada por el usuario.
 - [ ] Validar botones de audio por dispositivo y comprobar permisos en el universo de destino cuando exista.
+
+### 1.4 Experiencia inicial y objetivos
+
+- [x] Verificar en Luau el recorrido desde el primer pulso hasta el ciclo automático, acciones anticipadas y cierre automático.
+- [x] Comprobar la distribución calculada con la guía en ocho resoluciones.
+- [ ] Validar en Studio las indicaciones, la reaparición, las flechas en el suelo, los idiomas y controles con un jugador nuevo.
+- [ ] Confirmar que al reabrir el build no reaparece el aviso de iluminación.
 
 ## 2. Economía y progresión
 

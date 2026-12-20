@@ -2,6 +2,13 @@
   "name": "OpenTheBiggestPortal",
   "tree": {
     "$className": "DataModel",
+    "Lighting": {
+      "$properties": { "Technology": "Voxel" },
+      "ColorGrading": {
+        "$className": "ColorGradingEffect",
+        "$properties": { "TonemapperPreset": "Retro" }
+      }
+    },
     "Workspace": {
       "$properties": { "PlayerScriptsUseInputActionSystem": "Enabled" }
     },

@@ -1,11 +1,24 @@
-# Pruebas · fase 1.3
+# Pruebas · fase 1.4
+
+- Pasaron `luau tests/onboarding.luau tests/layout.luau`, análisis estricto de módulos puros y pruebas, compilación Luau y build con Rojo. El test de objetivos usa instantáneas congeladas de Economy y cubre bienvenida, pulso, descubrimiento único, ahorro, energía suficiente y sobrante, compra inmediata, ciclo automático confirmado, resincronización y cierre automático sin tocar recursos.
+- Se calcularon posiciones de los controles con y sin guía en ocho tamaños. No se renderizó la interfaz ni se inició Play. El XML incluye Voxel y Retro, el módulo de guía, los seis audios y un solo RemoteEvent.
+
+## Pendiente en Studio
+
+1. Reabre desde disco `build/Portal.rbxlx`. Comprueba si desaparece el aviso de migración y si la iluminación conserva su aspecto.
+2. Pulsa F5. Recorre libremente el laboratorio, aléjate y vuelve. Comprueba el resaltado azul, la carga, el cristal al quinto pulso y la explicación del uso futuro de la materia. Reaparece durante el recorrido y comprueba que la guía conserva el progreso.
+3. Al décimo pulso prueba una compra inmediata en la terminal violeta. En otra sesión sigue generando antes de comprar. Revisa transformación, potencia, tasa automática, combinación con pulsos y retirada de la guía unos segundos después del primer ciclo.
+4. Comprueba las flechas al alejarte, cambiar de estación y reaparecer. Deben ocultarse al llegar, volver al alejarte y desaparecer definitivamente tras comprar. El generador no requiere desplazamiento.
+5. Cambia el idioma de la experiencia entre español e inglés. Comprueba legibilidad, foco de mando, pantalla táctil, teclado, audio y espacio libre para la cámara y controles. Observa si alguien nuevo puede hacerlo sin ayuda.
+
+## Historial de fase 1.3
 
 - Compilación Luau, análisis de los módulos puros y pruebas de economía y layout anteriores superados. Rojo generó el XML con los seis ID comprobados. El test de layout aún no mide el panel de audio.
 - Play en Studio con scripts y pistas sincronizados. La primera ejecución detectó llegada tardía de Seal. Tras esperar los componentes, el arranque mostró seis IsReady, música y portal en reproducción, dos emisores y generador parado. Sin errores nuevos en la consola de esa ejecución.
 - Diez acciones de proximidad por código dieron 20 de energía, ocho Pulse y dos Extract. Una compra activó Upgrade y Generator una sola vez. Se observó extracción automática sin Pulse. Se mantuvieron seis reproductores y seis cables en LabOutput, más el enlace del oyente. Se comprobó la curva del portal a 4 y 32 studs.
 - Una prueba local temporal del módulo activo silenció música, bajó efectos al 50 % y después a cero. La energía siguió aumentando. Se restauró el volumen. No se operaron botones físicos ni se escuchó el resultado.
 
-## Escucha pendiente
+## Escucha aprobada por el usuario · controles y permisos aún pendientes
 
 1. Abre `build/Portal.rbxlx` y pulsa F5. Comprueba que entra la música, que el portal se atenúa al alejarte y que el generador empieza apagado.
 2. Usa E diez veces junto a la estación azul. Los pulsos 5 y 10 deben sonar cristalinos sin doble golpe. Compra con Q junto a la violeta y compara barrido, motor y extracción automática.

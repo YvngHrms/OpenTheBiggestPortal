@@ -10,6 +10,9 @@ for _, size in viewports do
 	local inset = 58
 	local scale = Layout.scale(w, h - inset)
 	assert(480 * scale <= w - 23.99, "HUD too wide")
+	local guidedY = Layout.paceY(w, scale, true)
+	assert(guidedY == 8 or guidedY > 8 + 166 * scale, "controls overlap guide")
+	assert(guidedY + 48 < (h - inset) * 0.6, "guide displaces controls")
 	local paceY = Layout.paceY(w, scale)
 	if paceY == 8 then
 		assert((w - 480 * scale) / 2 >= 114, "pace overlaps resources")

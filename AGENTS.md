@@ -8,3 +8,4 @@
 - Mantén la economía comprobable con Luau fuera de Studio. Actualiza las dos versiones de texto del HUD y revisa táctil, teclado y mando al cambiar la interfaz.
 - No inventes IDs. Documenta cada recurso faltante en [ASSETS.md](ASSETS.md). Conserva el juego utilizable sin sonido.
 - Ejecuta las pruebas pertinentes de [TESTING.md](TESTING.md). Registra resultados y pendientes allí y el estado del bloque en PROGRESS.md. Marca en el roadmap solo lo verificado. No publiques ni subas cambios sin autorización.
+- En todos los tutoriales presentes y futuros usa GroundGuide para trazar flechas sobre el suelo desde el avatar hasta el objetivo que requiera desplazamiento. Actualiza la ruta al cambiar de objetivo y retírala al llegar, al dejar de ser necesaria y al finalizar. Sin botón de omitir.

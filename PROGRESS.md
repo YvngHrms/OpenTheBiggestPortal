@@ -1,9 +1,9 @@
-# Estado · fase 1.3 en validación auditiva
+# Estado · fase 1.4 en revisión
 
-El usuario aprobó la reconstrucción visual 1.2. Se conserva el laboratorio. El build local es `build/Portal.rbxlx`.
+El usuario aprobó la fase 1.2 y la calidad auditiva de 1.3. La guía de inicio bilingüe usa únicamente estados confirmados. Las flechas del suelo siguen al avatar hasta la estación activa. La guía termina automáticamente. Sin cambios económicos ni nuevos eventos de red.
 
-Seis audios de Creator Store cargaron en Studio. Música y efectos tienen controles independientes por sesión. Portal y generador usan emisores locales con escucha desde la cabeza del avatar. Se corrigió una carrera de arranque esperando las piezas necesarias del laboratorio.
+Build local único en `build/Portal.rbxlx`. Voxel y el mapeo de tonos Retro están explícitos para evitar la migración repetida. Falta verificar la apertura en Studio y la presentación del tutorial.
 
-[Pruebas](TESTING.md) y [recursos](ASSETS.md). Pendientes escucha humana, controles físicos y dispositivos, acceso del universo definitivo y pruebas anteriores de multijugador y rendimiento. Sin publicación ni subida a Git.
+Siguen pendientes los controles por dispositivo, rendimiento móvil, dos jugadores, sincronización en vivo y permisos de audio en el universo definitivo. Ver [TESTING.md](TESTING.md).
 
-**Siguiente bloque recomendado** — Validar de oído y ajustar mezcla, cortes y bucles antes de solicitar aprobación para avanzar.
+**Siguiente tarea** — Validar el recorrido con un jugador nuevo y comprobar la ruta de flechas. Esperar aprobación.
