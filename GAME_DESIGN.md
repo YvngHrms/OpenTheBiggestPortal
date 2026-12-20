@@ -12,9 +12,17 @@ Cada jugador empieza operando una pequeña máquina. Genera energía, amplía el
 | Dimensional Matter · Materia dimensional | Extracciones | Fabricación y máquinas |
 | Essence · Esencia | Ascensión | Mejoras permanentes |
 
+## Mundo e interacción
+
+Experiencia 3D en tercera persona con el avatar R15 del jugador, cámara y controles nativos. Se puede caminar, correr, saltar y acercarse a una máquina para utilizarla. El HUD acompaña la exploración. La ampliación debe verse físicamente en el laboratorio de cada propietario.
+
+El mundo previsto conectará una zona central multijugador con parcelas personales, estaciones físicas de mejora, tiendas físicas con interfaz comercial, museo de artefactos, clasificaciones y un megaportal cooperativo. Las herramientas de extracción permitirán recolectar recursos en el entorno. Los portales desbloqueados darán acceso a seis dimensiones explorables.
+
 ## Primer experimento jugable
 
-La cámara encuadra una consola privada, sin avatar. Cada pulso genera 2 de energía. Por cada 10 generados se extrae 1 de materia sin descontar energía. La única ampliación cuesta 20 de energía, agranda el portal un 32 %, eleva el pulso a 4 y enciende un generador de 2 por segundo. Son valores provisionales. La materia se acumula sin uso todavía. Cada sesión comienza desde cero.
+El jugador aparece en su laboratorio aislado. La estación cian genera pulsos y la violeta amplía el portal. La extracción envía un cristal al colector y abona la materia automáticamente. El paso a través del aro permanece cerrado. Quedan dos espacios para futuras máquinas.
+
+Cada pulso genera 2 de energía. Por cada 10 generados se extrae 1 de materia sin descontar energía. La única ampliación cuesta 20 de energía, agranda el portal un 32 %, eleva el pulso a 4 y enciende un generador de 2 por segundo. Son valores provisionales. La materia se acumula sin uso todavía. Cada sesión comienza desde cero.
 
 ## Dirección a largo plazo
 

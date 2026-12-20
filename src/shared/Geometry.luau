@@ -1,4 +1,4 @@
--- Local, anchored scenery. Cylinders use the X axis for their thickness.
+-- Anchored scenery is decorative unless explicitly made solid. Cylinders use the X axis for their thickness.
 local Geometry = {}
 local rotateUp = CFrame.Angles(0, 0, math.pi / 2)
 local rotateForward = CFrame.Angles(0, math.pi / 2, 0)
@@ -24,6 +24,12 @@ function Geometry.disc(parent, name, frame, radius, depth, color, material, vert
 	local axis = if vertical then rotateForward else rotateUp
 	return Geometry.part(parent, name, Vector3.new(depth, radius * 2, radius * 2),
 		frame * axis, color, material, Enum.PartType.Cylinder)
+end
+
+function Geometry.solid(part)
+	part.CanQuery = true
+	part.CanCollide = true
+	return part
 end
 
 function Geometry.light(parent, color, brightness, range)

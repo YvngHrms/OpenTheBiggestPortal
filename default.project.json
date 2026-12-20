@@ -6,12 +6,20 @@
       "$properties": { "PlayerScriptsUseInputActionSystem": "Enabled" }
     },
     "ReplicatedStorage": {
+      "PortalShared": { "$path": "src/shared" },
       "PortalEvent": { "$className": "RemoteEvent" }
     },
     "ServerScriptService": {
       "PortalServer": { "$path": "src/server" }
     },
     "StarterPlayer": {
+      "$properties": {
+        "GameSettingsAvatar": "R15",
+        "LoadCharacterAppearance": true,
+        "CameraMode": "Classic",
+        "CameraMinZoomDistance": 5,
+        "CameraMaxZoomDistance": 22
+      },
       "StarterPlayerScripts": {
         "PortalClient": { "$path": "src/client" }
       }

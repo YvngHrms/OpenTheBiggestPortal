@@ -1,16 +1,18 @@
 local LocalizationService = game:GetService("LocalizationService")
-local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 local UserInputService = game:GetService("UserInputService")
 local Layout = require(script.Parent:WaitForChild("Layout"))
 
 local english = {
 	energy = "ENERGY", matter = "DIMENSIONAL MATTER", pulse = "PULSE", upgrade = "EXPAND",
-	level = "PORTAL  •  LV. %d", auto = "AUTO ONLINE", price = "%d energy  ·  Auto +%d/s",
+	walk = "WALK", run = "RUN", guide = "Approach the cyan console", auto = "LV. 2   •   AUTO ONLINE", price = "%d energy  ·  Auto +%d/s",
 	gain = "+%d energy", need = "Need %d more energy", extracted = "+%d MATTER", loading = "Connecting…",
 }
 local spanish = {
 	energy = "ENERGÍA", matter = "MATERIA DIMENSIONAL", pulse = "PULSO", upgrade = "AMPLIAR",
-	level = "PORTAL  •  NV. %d", auto = "AUTO ACTIVO", price = "%d energía  ·  Auto +%d/s",
+	walk = "ANDAR", run = "CORRER", guide = "Acércate a la consola azul", auto = "NV. 2   •   AUTO ACTIVO", price = "%d energía  ·  Auto +%d/s",
 	gain = "+%d energía", need = "Faltan %d de energía", extracted = "+%d MATERIA", loading = "Conectando…",
 }
 local text = if string.sub(LocalizationService.RobloxLocaleId, 1, 2) == "es" then spanish else english
@@ -63,27 +65,64 @@ local function label(parent, name, value, x, y, w, h, color, size, align)
 	return line
 end
 
-local function panelAt(screen, name, height, bottom)
-	local group = box(screen, name, 0, 0, 480, height, ink, 18)
-	local edge = if bottom then 1 else 0
-	group.AnchorPoint = Vector2.new(0.5, edge)
-	group.Position = UDim2.new(0.5, 0, edge, if bottom then -10 else 10)
-	local scaling = Instance.new("UIScale")
-	scaling.Parent = group
-	return group, scaling
+local function station(part, key, button, onTrigger)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Enabled = false
+	prompt.KeyboardKeyCode = key
+	prompt.GamepadKeyCode = button
+	prompt.RequiresLineOfSight = false
+	prompt.Exclusivity = Enum.ProximityPromptExclusivity.OneGlobally
+	prompt.Triggered:Connect(onTrigger)
+	prompt.Parent = part
+	return prompt
 end
 
-local function hint(key, gamepad)
-	local input = UserInputService.PreferredInput
-	if input == Enum.PreferredInput.Touch then
-		return ""
+-- Toggle the speed cap only. Roblox still handles steering, analog input and jumping.
+local function addPaceControl(screen)
+	local button = box(screen, "Pace", 0, 0, 106, 48, panel, 12, true)
+	button.AnchorPoint = Vector2.new(1, 0)
+	button.Position = UDim2.new(1, -8, 0, 8)
+	local title = label(button, "Title", "", 4, 4, 98, 40, white, 13)
+	local walking = false
+	local function refresh()
+		local input = UserInputService.PreferredInput
+		local suffix = if input == Enum.PreferredInput.Touch then "" elseif input == Enum.PreferredInput.Gamepad then " [L3]" else " [Ctrl]"
+		title.Text = (if walking then text.run else text.walk) .. suffix
 	end
-	local code = if input == Enum.PreferredInput.Gamepad then gamepad else key
-	local name = UserInputService:GetStringForKeyCode(code):gsub("^Button", "")
-	return "  [" .. name .. "]"
+	local function toggle()
+		local character = Players.LocalPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			walking = not walking
+			humanoid.WalkSpeed = StarterPlayer.CharacterWalkSpeed * (if walking then 0.5 else 1)
+			refresh()
+		end
+	end
+	local context = Instance.new("InputContext")
+	context.Name = "LabMovement"
+	local pace = Instance.new("InputAction")
+	pace.Name = "TogglePace"
+	pace.Type = Enum.InputActionType.Bool
+	pace.Parent = context
+	for _, key in { Enum.KeyCode.LeftControl, Enum.KeyCode.ButtonL3 } do
+		local binding = Instance.new("InputBinding")
+		binding.KeyCode = key
+		binding.Parent = pace
+	end
+	pace.Pressed:Connect(toggle)
+	context.Parent = ReplicatedStorage
+	context.Enabled = true
+	button.Activated:Connect(toggle)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(refresh)
+	Players.LocalPlayer.CharacterAdded:Connect(function()
+		walking = false
+		refresh()
+	end)
+	refresh()
+	return button
 end
 
-function Hud.create(playerGui, request)
+function Hud.create(playerGui, lab, reach, request)
 	local screen = Instance.new("ScreenGui")
 	screen.Name = "PortalHUD"
 	screen.ResetOnSpawn = false
@@ -91,7 +130,12 @@ function Hud.create(playerGui, request)
 	screen.AutoLocalize = false
 	screen.Parent = playerGui
 
-	local top, topScale = panelAt(screen, "Resources", 82, false)
+	local top = box(screen, "Resources", 0, 0, 480, 82, ink, 18)
+	top.AnchorPoint = Vector2.new(0.5, 0)
+	top.Position = UDim2.new(0.5, 0, 0, 8)
+	local topScale = Instance.new("UIScale")
+	topScale.Parent = top
+	local pace = addPaceControl(screen)
 	local left, right = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 	box(top, "Divider", 219, 14, 2, 54, panel)
 	label(top, "Title", text.energy, 20, 10, 175, 20, cyan, 15, left)
@@ -103,21 +147,14 @@ function Hud.create(playerGui, request)
 	local track = box(top, "Track", 338, 58, 120, 7, panel, 4)
 	local fill = box(track, "Fill", 0, 0, 0, 7, purple, 4)
 
-	local bottom, bottomScale = panelAt(screen, "Controls", 96, true)
-	local badge = box(bottom, "Status", 111, -40, 258, 32, ink, 12)
-	local status = label(badge, "Message", text.loading, 6, 2, 246, 28, white, 16)
-	local pulse = box(bottom, "Pulse", 8, 8, 226, 80, cyan, 13, true)
-	local pulseTitle = label(pulse, "Title", "", 6, 10, 214, 33, ink, 24)
-	local gain = label(pulse, "Gain", "", 6, 45, 214, 24, ink, 18)
-	local upgrade = box(bottom, "Upgrade", 242, 8, 230, 80, panel, 13, true)
-	local buyTitle = label(upgrade, "Title", "", 6, 10, 218, 33, purple, 24)
-	local price = label(upgrade, "Price", "", 6, 45, 218, 24, white, 17)
+	local badge = box(top, "Status", 75, 88, 330, 36, ink, 12)
+	local status = label(badge, "Message", text.loading, 6, 2, 318, 32, white, 18)
 
 	local function resize()
 		local size = screen.AbsoluteSize
 		local scale = Layout.scale(size.X, size.Y)
 		topScale.Scale = scale
-		bottomScale.Scale = scale
+		pace.Position = UDim2.new(1, -8, 0, Layout.paceY(size.X, scale))
 	end
 	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 	resize()
@@ -127,58 +164,45 @@ function Hud.create(playerGui, request)
 	local function message(value, color)
 		messageId += 1
 		local id = messageId
+		badge.Visible = true
 		status.Text = value
 		status.TextColor3 = color
-		task.delay(1.15, function()
+		task.delay(if value == text.guide then 5 else 1.4, function()
 			if id == messageId then
-				status.Text = text.level:format(current.level)
+				badge.Visible = false
 				status.TextColor3 = white
 			end
 		end)
 	end
 
-	local function titles()
-		pulseTitle.Text = text.pulse .. hint(Enum.KeyCode.E, Enum.KeyCode.ButtonX)
-		buyTitle.Text = if current and current.level == 2 then text.auto
-			else text.upgrade .. hint(Enum.KeyCode.Q, Enum.KeyCode.ButtonY)
-	end
-	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(titles)
-	titles()
-
-	local function activate(action)
-		if not current then
-			return
+	local pulse = station(lab.Pulse, Enum.KeyCode.E, Enum.KeyCode.ButtonX, function()
+		request("Pulse")
+	end)
+	local upgrade = station(lab.Upgrade, Enum.KeyCode.Q, Enum.KeyCode.ButtonY, function()
+		if current.energy < current.price then
+			message(text.need:format(current.price - current.energy), muted)
+		else
+			request("Upgrade")
 		end
-		if action == "Upgrade" then
-			if current.level == 2 then
-				return
-			elseif current.energy < current.price then
-				message(text.need:format(current.price - current.energy), muted)
-				return
-			end
-		end
-		request(action)
-	end
-	pulse.Activated:Connect(function() activate("Pulse") end)
-	upgrade.Activated:Connect(function() activate("Upgrade") end)
+	end)
+	pulse.MaxActivationDistance = reach
+	upgrade.MaxActivationDistance = reach
 
 	local function render(state, action)
 		local previous = current
 		current = state
 		if not previous or previous.level ~= state.level then
-			titles()
-			status.Text = text.level:format(state.level)
-			gain.Text = text.gain:format(state.pulse)
+			pulse.ActionText = text.pulse
+			pulse.ObjectText = text.gain:format(state.pulse)
+			upgrade.ActionText = text.upgrade
+			upgrade.ObjectText = text.price:format(state.price, state.autoRate)
+			upgrade.Enabled = state.level == 1
+			pulse.Enabled = true
 			rate.Text = ("+%d/s"):format(state.rate)
-			price.Text = if state.level == 2 then ("+%d/s"):format(state.rate)
-				else text.price:format(state.price, state.autoRate)
-			upgrade.Selectable = state.level == 1
-			upgrade.AutoButtonColor = state.level == 1
+			if not previous then
+				message(text.guide, cyan)
+			end
 		end
-		local canBuy = state.level == 1 and state.energy >= state.price
-		upgrade.BackgroundColor3 = if canBuy then purple else panel
-		buyTitle.TextColor3 = if canBuy then ink else purple
-		price.TextColor3 = if canBuy then ink else white
 		energy.Text = tostring(state.energy)
 		matter.Text = tostring(state.matter)
 		charge.Text = ("%d / %d"):format(state.charge, state.threshold)
@@ -188,13 +212,9 @@ function Hud.create(playerGui, request)
 		elseif action == "Upgrade" then
 			message(text.auto, cyan)
 		end
-		if action == "Pulse" then
-			pulse.BackgroundColor3 = white
-			TweenService:Create(pulse, TweenInfo.new(0.2), { BackgroundColor3 = cyan }):Play()
-		end
 	end
 
-	return activate, render
+	return render
 end
 
 return Hud

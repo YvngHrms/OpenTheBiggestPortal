@@ -1,10 +1,11 @@
 # Estado · 20 de diciembre de 2026
 
-**Fase 0 y primer bloque de fase 1 en revisión.** El origen Git es [YvngHrms/OpenTheBiggestPortal](https://github.com/YvngHrms/OpenTheBiggestPortal). La rama main partió vacía. Cambios locales sin publicar.
+**Fase 1 · 1.1 Integración 3D en validación.** La infraestructura local está operativa. Queda comprobar la sincronización en directo con Rojo. El repositorio ya tenía el commit inicial en main. Esta revisión queda local.
 
-- Preparados el proyecto Rojo, la documentación y el lugar local `build/Portal.rbxlx`. El build se regenera y queda fuera de Git.
-- Verificados la lógica económica, la separación de sesiones simuladas, los cálculos de interfaz y la estructura del build. Evidencia y pasos en [TESTING.md](TESTING.md).
-- Implementados y pendientes de Play el laboratorio personal con cámara fija, el portal animado, la extracción, el HUD bilingüe, los controles y los efectos al mejorar. La escena se crea en el cliente y el servidor mantiene los saldos en memoria.
-- Pendientes la sincronización en vivo, la prueba con dos clientes, la revisión visual y los tres sonidos de [ASSETS.md](ASSETS.md). No hay música ni guardado. No se han iniciado fases posteriores.
+- Antes, el servidor desactivaba el avatar, el cliente fijaba la cámara y las piezas carecían de colisión. Ahora se usa el avatar R15, la cámara nativa y un laboratorio transitable por jugador.
+- `src/server` mantiene la economía, asigna el laboratorio y valida vida y distancia. `src/shared` proporciona Lab y Geometry. `src/client` controla el HUD, los avisos de proximidad, la presentación del portal y el audio. `tests` contiene las pruebas de economía y distribución.
+- Se probaron en Play por código la aparición, el desplazamiento, la reaparición, la rotación, la extracción, la compra y la producción automática. Resultados y límites en [TESTING.md](TESTING.md).
+- Se actualizaron los scripts en la sesión abierta de Studio. El build nuevo es `build/Portal3D.rbxlx`. Se conservó en disco el archivo anterior `Portal.rbxlx`.
+- Falta revisar a mano la apariencia personal, los controles y cambios de paso, el salto por entrada nativa, el recorrido, la composición visual, ambos idiomas y dos clientes reales. Sin música ni efectos asignados. No hay guardado, herramientas portátiles, viajes ni zona central.
 
-**Siguiente tarea** — Validar en Studio la primera extracción, la compra y cinco ciclos automáticos. Registrar el resultado antes de cerrar las casillas correspondientes. El siguiente bloque requiere aprobación del usuario.
+**Siguiente tarea** — Probar manualmente el recorrido desde la aparición hasta las dos estaciones, con salto y cambio de paso. Registrar el resultado antes de cerrar 1.1. Esperar aprobación para continuar.
