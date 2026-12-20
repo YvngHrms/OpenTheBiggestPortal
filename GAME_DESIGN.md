@@ -20,9 +20,17 @@ El mundo previsto conectará una zona central multijugador con parcelas personal
 
 ## Primer experimento jugable
 
-El jugador aparece en su laboratorio aislado. La estación azul genera pulsos y la violeta amplía el portal. La extracción envía un cristal al colector y abona la materia automáticamente. El paso a través del aro permanece cerrado. Quedan dos espacios para futuras máquinas.
+El jugador aparece en su laboratorio aislado. La estación azul genera pulsos y la violeta amplía el portal. La extracción envía un cristal al colector y abona la materia automáticamente. El paso a través del aro permanece cerrado. La plataforma derecha sirve para ensamblar el extractor. La izquierda sigue libre.
 
-Cada pulso genera 2 de energía. Por cada 10 generados se extrae 1 de materia sin descontar energía. La única ampliación cuesta 20 de energía, transforma la grieta dimensional en una distorsión con estabilizadores, eleva el pulso a 4 y enciende un generador de 2 por segundo. Son valores provisionales. La materia se acumula sin uso todavía. Cada sesión comienza desde cero.
+Cada pulso genera 2 de energía. Por cada 10 generados se extrae 1 de materia sin descontar energía. La primera ampliación cuesta 20 de energía, transforma la grieta dimensional en una distorsión con estabilizadores, eleva el pulso a 4 y enciende un generador de 2 por segundo. Son valores provisionales. Cada sesión comienza desde cero.
+
+## Primer taller
+
+Tras la guía, el jugador decide entre mejorar los pulsos, invertir en generación o ahorrar. El objetivo indica cuándo acudir al banco de fabricación y después a la terminal violeta. GroundGuide señala la estación pertinente. El extractor auxiliar atrae materia directamente a su cámara. Funciona incluso mientras el avatar reaparece.
+
+El Portal experimental estrena un marco mecánico completo, fragmentos más grandes y mayor capacidad energética y de extracción. El centro permanece cerrado hasta la futura cuarta etapa. [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) recoge los costes y las tasas.
+
+Para futuras analíticas nativas, medir tiempo y abandono hasta primera fabricación, primera producción directa y tercera evolución. No se envían eventos de analíticas en este bloque.
 
 ## Dirección a largo plazo
 

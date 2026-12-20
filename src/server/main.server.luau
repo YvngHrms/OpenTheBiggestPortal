@@ -8,6 +8,7 @@ local remote = ReplicatedStorage:WaitForChild("PortalEvent")
 local sessions = {}
 local labs = {}
 local slots = {}
+local nextQuote = {}
 
 local function join(player)
 	if labs[player] then
@@ -28,8 +29,8 @@ end
 
 local function canOperate(player, action)
 	local lab = labs[player]
-	if Economy.isRepeatable(action) then action = "Upgrade" end
-	if not lab or (action ~= "Pulse" and action ~= "Upgrade") then
+	if Economy.isRepeatable(action) or action == "Evolve" then action = "Upgrade" end
+	if not lab or (action ~= "Pulse" and action ~= "Upgrade" and action ~= "Craft") or not lab:FindFirstChild(action) then
 		return false
 	end
 	local character = player.Character
@@ -57,9 +58,19 @@ remote.OnServerEvent:Connect(function(player, action, ...)
 	end
 
 	local now = os.clock()
+	if Economy.isRepeatable(action) or action == "Craft" or action == "Evolve" then
+		-- Rate-limit unsuccessful expensive requests as well as successful buys.
+		if now < (nextQuote[player] or 0) then return end
+		nextQuote[player] = now + 0.1
+	end
 	if Economy.request(state, now, action, ...) then
 		if action == "Upgrade" then
 			labs[player].Seal.Size = Vector3.new(1.65, 4.5, 4.5)
+			Lab.workshop(labs[player])
+		elseif action == "Craft" then
+			Lab.install(labs[player])
+		elseif action == "Evolve" then
+			Lab.frame(labs[player])
 		end
 		remote:FireClient(player, Economy.snapshot(state), action)
 	end
@@ -67,6 +78,7 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
 	sessions[player] = nil
+	nextQuote[player] = nil
 	if labs[player] then
 		labs[player]:Destroy()
 		labs[player] = nil

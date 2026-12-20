@@ -5,13 +5,16 @@ local neon = Enum.Material.Neon
 local cyan = Color3.fromRGB(54,199,255)
 local ice = Color3.fromRGB(197,251,255)
 local pink = Color3.fromRGB(245,165,255)
+local jade = Color3.fromRGB(42,214,177)
 local violet = Color3.fromRGB(143,66,253)
 local ink = Color3.fromRGB(30,16,80)
 local tau = math.pi*2
+local Rules = require(game:GetService("ReplicatedStorage"):WaitForChild("PortalRules"):WaitForChild("Progression"))
 local Portal = {}
 local stages = {
 	{width=0.38, height=2.62, depth=0.4, radius=1.14, spin=0.7, fragments=5},
 	{width=1.85, height=3.85, depth=1.54, radius=2.14, spin=1.1, fragments=10},
+	{width=4.18,height=4.48,depth=2.3,radius=2.66,spin=1.36,fragments=12},
 }
 
 local function model(parent,name,pivot)
@@ -61,7 +64,14 @@ local function build(parent,center,level)
 		local frame=center*angles(0,0,i*tau/6)*cf(0,config.radius+0.22,0.28*math.sin(i))
 		part(orbit,"Spark",vec(size,size,size),frame,ice,neon,Enum.PartType.Ball)
 	end
-	if level==2 then
+	if Rules.stages[level].model=="Frame" then
+		for i=0,17 do
+			local axis=center*angles(0,0,i*tau/18)
+			local z=math.sin(i*tau/6)*0.46
+			part(orbit,"Rotor",vec(0.94,0.22,0.52),axis*cf(0,3.04,z),if i%3==0 then ice else cyan,neon)
+			part(body,"Vortex",vec(0.8,0.19,0.56),axis*cf(0,2.1,-z)*angles(0.4,0,0.45),violet,neon,Enum.PartType.Wedge)
+		end
+	elseif level==2 then
 		for i=1,3 do
 			local axis=center*angles(0,0,i*tau/3)
 			for j=-2,2 do
@@ -103,12 +113,18 @@ function Portal.create(parent,lab)
 		part(rotor,"Vane",vec(0.72,0.18,0.32),frame,Color3.fromRGB(58,92,103))
 	end
 	local elapsed,flash,flight,arrival,opening=0,0,1,0,1
-	local function update(nextLevel,extracted,pressed)
+	local activation,draw,installed=1,1,false
+	local assembly
+	local function update(nextLevel,extracted,pressed,state,action)
+		installed=state.installed
+		if action=="Craft" then activation=0 end
+		if state.direct>0 then draw=0 end
 		if nextLevel>level then
 			level=nextLevel
 			body:Destroy()
 			body,orbit,glow=build(parent,center,level)
-			opening=0
+			opening=if action=="Sync" then 1 else 0
+			crystal:ScaleTo(Rules.stages[level].fragment)
 			motor.Material=neon
 			lab.AutoCore.Material=neon
 			lab.AutoCore.Color=motor.Color
@@ -116,7 +132,7 @@ function Portal.create(parent,lab)
 			for _,blade in rotor:GetChildren() do blade.Color=motor.Color end
 		end
 		if pressed or extracted then flash=1 end
-		if extracted then
+		if extracted and (level<3 or flight==1) then
 			flight=0
 			crystal:PivotTo(center)
 			trail:Clear()
@@ -137,12 +153,42 @@ function Portal.create(parent,lab)
 		local close=camera and (camera.CFrame.Position-center.Position).Magnitude<65
 		if close then
 			local spin=elapsed*config.spin
-			body:PivotTo(center*cf(0,0.13*math.sin(elapsed*2),0)*angles(0,spin*0.62,0.09*math.sin(spin)))
-			orbit:PivotTo(body:GetPivot()*angles(0.38,spin,-spin))
+			if level==3 then
+				body:PivotTo(center*angles(0,0,-spin*0.36))
+				orbit:PivotTo(center*angles(0.13*math.sin(spin),0,spin))
+			else
+				body:PivotTo(center*cf(0,0.13*math.sin(elapsed*2),0)*angles(0,spin*0.62,0.09*math.sin(spin)))
+				orbit:PivotTo(body:GetPivot()*angles(0.38,spin,-spin))
+			end
+			if installed and not assembly then assembly=lab:FindFirstChild(Rules.extractor.machine) end
+			local machine=assembly
+			if machine and machine:FindFirstChild("Core") and machine:FindFirstChild("Stream") and machine:FindFirstChild("Plinth") then
+				if activation<1 then
+					activation=math.min(1,activation+dt/0.8)
+					machine:ScaleTo(0.12+0.88*(1-(1-activation)^3))
+				end
+				draw=math.min(1,draw+dt/0.85)
+				local power=Rules.extractor.output[level]
+				local wavelet=math.sin(draw*math.pi)
+				local scale=machine:GetScale()
+				local axis=cf(machine.Plinth.Position-vec(0,0.51*scale,0))
+				machine.Core.CFrame=axis*cf(0,(5.86+0.18*math.sin(elapsed*3)-2.5*wavelet)*scale,0)*angles(0,elapsed*power,0.78)
+				machine.Core.Size=vec(1,1.42,1)*scale*(1+0.26*(power-1))
+				local width=(0.11*power+0.36*wavelet)*scale
+				machine.Stream.Size=vec(width,3*scale,width)
+				machine.Stream.Color=jade:Lerp(ice,wavelet)
+				for i=1,3 do
+					local grain=machine:FindFirstChild("Grain"..i)
+					if grain then
+						local t=(elapsed*0.36*power+i/3)%1
+						grain.CFrame=axis*angles(0,elapsed*2+i*tau/3,0)*cf((1-t)*scale,(5.8-2.85*t)*scale,0)*angles(0,0,0.78)
+					end
+				end
+			end
 			local wave=1+0.1*math.sin(4*elapsed)+flash*0.32
 			local depth=body.Depth
 			depth.Size=vec(config.width*wave,config.height,config.depth*wave)*body:GetScale()
-			if level==2 then
+			if level>=2 then
 				rotor:PivotTo(cf(motor.Position)*angles(0,elapsed*2.5,0))
 				lab.AutoCore.Transparency=0.16+0.13*math.sin(elapsed*4)
 			end
@@ -154,7 +200,7 @@ function Portal.create(parent,lab)
 			flight=math.min(1,flight+dt/0.92)
 			local t=flight*flight
 			local arc=math.sin(math.pi*flight)
-			local position=center.Position:Lerp(receiver.Position,t)+vec(0,1.9,1.6)*arc
+			local position=center.Position:Lerp(receiver.Position,t)+ (if level==3 then vec(0,2.75,-2.5) else vec(0,1.9,1.6))*arc
 			crystal:PivotTo(cf(position)*angles(0,flight*tau,0.28*arc))
 			if flight==1 then
 				crystal.Parent=nil

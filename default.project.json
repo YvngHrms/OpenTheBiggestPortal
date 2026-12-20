@@ -13,6 +13,7 @@
       "$properties": { "PlayerScriptsUseInputActionSystem": "Enabled" }
     },
     "ReplicatedStorage": {
+      "PortalRules": { "$path": "src/server/Rules" },
       "PortalShared": { "$path": "src/shared" },
       "PortalEvent": { "$className": "RemoteEvent" }
     },

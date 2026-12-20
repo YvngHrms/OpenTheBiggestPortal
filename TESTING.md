@@ -1,4 +1,101 @@
-# Pruebas · fase 2, bloque 1
+# Pruebas · fase 2, bloque 3
+
+**Local** — Pasaron `luau tests/crafting.luau tests/experiment.luau` y los nueve archivos del bloque 2. Los 24 cortes anteriores de progresión conservaron sus resultados. Análisis estricto de módulos puros y pruebas, compilación de src y tests y build Rojo correctos. En el XML se verificaron las dos copias de Amount, Pricing y Progression contra los originales, un RemoteEvent y seis AudioPlayer.
+
+- Se probaron la etapa previa, identificadores y argumentos incorrectos, falta de materia, saldo exacto, duplicados, liquidación de varios ciclos, extractor obligatorio, falta de cada recurso por separado, descuento conjunto, niveles, remanente, débitos gigantes, cambio de tasas con ciclos parciales, modos de compra tras evolucionar, aislamiento, versiones 1 y 2 y datos corruptos.
+- Comprobaciones adicionales en consola con dobles de prueba. El manejador de servidor rechazó solicitudes a distancia, desde otro laboratorio, sin vida, manipuladas y duplicadas. Se comprobó limpieza al salir. El panel con objetos simulados alternó estaciones, bloqueó compras sin fondos, cerró al confirmar y mantuvo MAX. Estas pruebas no ejecutan el motor.
+
+## Simulación desde cero
+
+Una acción de producción cada 2/3 s y decisión cada 1/3 s. Se evoluciona y fabrica en cuanto se alcanza el coste, con prioridad sobre las mejoras. Una compra por decisión. Los planes 1–5 mantienen 1,5 pulsos/s. El 1 alterna potencia y generador hasta 2/2 y ahorra. El 2 repite tres potencias y un generador, el 3 invierte en orden inverso y el 4 alterna sin límite. Esperan la siguiente compra de su secuencia. El 5 ahorra sin repetibles. El 6 hace lo mismo y deja de pulsar tras Distorsión. Se omiten desplazamientos, consulta de menús y espera de cierre de la guía.
+
+Tiempos en segundos desde aparición. E y M muestran producción bruta/gasto hasta la evolución, incluida la primera. Directa es la materia adicional del extractor. P/G son niveles. Pausa es el mayor tramo tras Distorsión sin ninguna compra asequible, aunque el plan decida esperar más. La última columna compara energía/s activa a 1,5 pulsos/s y pasiva para la instalación resultante.
+
+| Plan | Distorsión | Fabricación | Portal | E | M | Directa | P/G | Pausa | Activa/pasiva |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 6.7 | 49.3 | 188.7 | 2832/1275 | 310/310 | 27 | 2/2 | 7.0 | 25.0/7 |
+| 2 | 6.7 | 45.3 | 138.7 | 3170/3159 | 335/310 | 18 | 7/2 | 5.7 | 40.0/7 |
+| 3 | 6.7 | 60.7 | 197.0 | 2951/2946 | 322/310 | 27 | 2/6 | 5.0 | 29.0/11 |
+| 4 | 6.7 | 47.3 | 191.3 | 4845/4830 | 512/310 | 28 | 7/6 | 28.3 | 44.0/11 |
+| 5 | 6.7 | 79.3 | 329.3 | 2600/1020 | 310/310 | 50 | 0/0 | 5.0 | 17.0/5 |
+| 6 | 6.7 | 296.7 | 922.0 | 1850/1020 | 310/310 | 125 | 0/0 | 19.7 | 17.0/5 |
+
+La ruta 2 llega antes, la 4 termina con más producción activa y la 3 con más pasiva. Las rutas rápidas adelantan los hitos orientativos. Se mantienen los precios hasta medir el recorrido en Play. La máquina sola recuperaría sus 60 de materia en 300 s a la tasa inicial o 150 s a la mejorada. También permite la evolución. No se simuló producción desconectado.
+
+## Pendiente en Studio · bloque 3
+
+1. Reabrir `build/Portal.rbxlx` desde disco, F5 y completar la primera guía. Revisar controles, extracción y compras anteriores. Cronometrar desde aparición.
+2. Seguir las flechas al módulo derecho. Probar F, X de mando o aviso táctil. Verificar receta con 59 y 60 de materia, cierre por distancia o muerte, gasto único, montaje y ausencia de duplicados. Aislar el incremento directo de 1 cada 5 s del producido por energía. Reaparecer y comprobar continuidad.
+3. Probar la terminal violeta con Q, Y o toque antes y después de instalar. Probar falta de cada recurso y compra con ambos saldos. Verificar una sola transformación y sonido, accesos, centro cerrado, visibilidad desde ambos lados, fragmento y llegada al colector. Confirmar niveles y cuatro modos, +4 por pulso y +3/s respecto a antes, y 2 de materia directa cada 5 s.
+4. Revisar español e inglés, móvil, tablet, teclado, mando, foco, cámara y rendimiento. Probar dos clientes, rechazo de interacción ajena, limpieza al salir y ausencia de celebración al reaparecer. Revisar consola. Sin Studio durante este bloque.
+
+## Historial de fase 2, bloque 2 · aprobado por el usuario
+
+**Comprobado localmente** con Luau 0.751 y Rojo 7.8.1. Sin abrir ni controlar Studio.
+
+- Pasaron los nueve archivos de pruebas, el análisis de módulos puros y pruebas, la compilación, el mapa de fuentes y el build. El XML de `build/Portal.rbxlx` contiene un RemoteEvent, seis AudioPlayer, los programas de servidor y cliente y copias idénticas a los originales de Amount y Pricing en ambos lados.
+- Aritmética, dominios inválidos, normalización, formato, comparación, serialización, suma y resta a escalas distintas. Se probaron magnitudes de cero a 10^100000000, incluidos 10¹⁵, 10³⁰, 10¹⁰⁰, 10³⁰⁰, 10⁵⁰⁰, 10¹⁰⁰⁰ y 10¹⁰⁰⁰⁰, y exponentes negativos. Enteros iniciales exactos. Tolerancia relativa inferior a 10⁻¹² solo en pruebas de resultados aproximados. Las compras usan comparaciones estrictas.
+- Economía inicial, diez precios de referencia, tutorial, extracción y remanente, producción, sesiones independientes, datos corruptos, bloqueos, modos, niveles y argumentos inválidos, solicitudes consecutivas y saldo insuficiente, exacto y cero. Layout matemático en ocho resoluciones.
+- ×10 desde nivel cero cuesta 9 146 en potencia y 15 765 en generación. Coincide con diez ×1. ×100 cuesta aproximadamente 3,44779 × 10²³ y 8,71278 × 10²⁴. Se compararon lotes y compras individuales con capital suficiente, también en la transición entre escalas. MAX se probó con 0, 1, 10, 100, 5 000, un millón y 100 millones de niveles.
+- Pruebas complementarias en consola. El manejador real con servicios y distancias simulados rechazó peticiones de otro laboratorio, fuera de alcance, sin vida, manipuladas y tras desconexión. En 1 210 casos justo por debajo del coste de un lote, MAX seguido de ×1 dejó el nivel adicional sin comprar. Se corrigieron empates aparentes por redondeo, con regresiones en `bulk.luau`.
+- En una muestra de 90 combinaciones de rama, nivel de partida y lote, la desviación relativa máxima entre suma de precios y lote fue 1,89 × 10⁻¹⁵. Partiendo exactamente del precio agrupado, en 10 combinaciones gigantes la última compra individual quedó corta por redondeos acumulados. Se mantiene el rechazo estricto. Comprobación independiente con productos decimales de 55 posiciones de precisión y factores 165/100 y 170/100 en niveles 100, 10 000, 1 000 000 y 99 999 999. El mayor error relativo de precio individual fue 5,12 × 10⁻⁹ en el último nivel.
+
+Para repetir las pruebas mantenidas desde la raíz con las CLI en PATH, usa
+
+```powershell
+luau tests/amount.luau tests/economy.luau tests/upgrades.luau tests/bulk.luau tests/onboarding.luau tests/layout.luau tests/investment.luau tests/progression.luau tests/performance.luau
+luau-analyze src/server/Rules src/server/Economy.luau src/client/Onboarding.luau src/client/Layout.luau tests
+luau-compile --null src tests
+rojo build -o build/Portal.rbxlx
+```
+
+## Simulación de progresión
+
+Partida continua tras pagar la primera evolución, con energía, materia y remanente a cero. La simulación omite el coste inicial, los desplazamientos y el tiempo del tutorial. Se usa la economía real con un pulso cada 2/3 s y producción automática cada segundo. Se compra ×1 en cuanto alcance para el siguiente paso de la secuencia, como máximo una vez cada 1/3 s. Si falta saldo se espera aunque otra rama sea asequible.
+
+A repite tres compras de potencia (P) y una de generador (G). B repite tres G y una P. C alterna P y G. D acumula sin comprar. Todas mantienen 1,5 pulsos/s. Cada fila es acumulada hasta ese minuto. Producción indica aporte manual + pasivo por segundo al cierre. La amortización marginal del siguiente nivel en segundos divide el coste entre la ganancia de 3/s para P o 1/s para G.
+
+| Plan | Min | Generada | Gastada | Saldo | Nv. P/G | Producción/s | Materia | Próxima P/G | Amortización P/G (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 5 | 9201 | 5828 | 3373 | 9/3 | 33 + 5 | 920 | 3626/271 | 1208.7/271.0 |
+| A | 15 | 36008 | 25580 | 10428 | 12/4 | 42 + 6 | 3600 | 16288/460 | 5429.3/460.0 |
+| A | 30 | 82292 | 68744 | 13548 | 14/4 | 48 + 6 | 8229 | 44345/460 | 14781.7/460.0 |
+| A | 60 | 184402 | 113549 | 70853 | 15/5 | 51 + 7 | 18440 | 73168/781 | 24389.3/781.0 |
+| A | 300 | 1150153 | 836103 | 314050 | 19/6 | 63 + 8 | 115015 | 542320/1328 | 180773.3/1328.0 |
+| A | 1440 | 6529106 | 6187208 | 341898 | 23/7 | 75 + 9 | 652910 | 4019673/2257 | 1339891.0/2257.0 |
+| B | 5 | 5224 | 3254 | 1970 | 2/7 | 12 + 9 | 522 | 109/2257 | 36.3/2257.0 |
+| B | 15 | 20200 | 15980 | 4220 | 3/10 | 15 + 12 | 2020 | 180/11088 | 60.0/11088.0 |
+| B | 30 | 45146 | 27068 | 18078 | 3/11 | 15 + 13 | 4514 | 180/18850 | 60.0/18850.0 |
+| B | 60 | 103380 | 78143 | 25237 | 4/13 | 18 + 15 | 10338 | 297/54476 | 99.0/54476.0 |
+| B | 300 | 641866 | 382958 | 258908 | 5/16 | 21 + 18 | 64186 | 490/267637 | 163.3/267637.0 |
+| B | 1440 | 3654011 | 3194437 | 459574 | 6/20 | 24 + 22 | 365401 | 808/2235328 | 269.3/2235328.0 |
+| C | 5 | 9195 | 8727 | 468 | 8/8 | 30 + 10 | 919 | 2198/3837 | 732.7/3837.0 |
+| C | 15 | 37097 | 30894 | 6203 | 11/10 | 39 + 12 | 3709 | 9872/11088 | 3290.7/11088.0 |
+| C | 30 | 85915 | 70704 | 15211 | 12/12 | 42 + 14 | 8591 | 16288/32045 | 5429.3/32045.0 |
+| C | 60 | 195663 | 145913 | 49750 | 14/13 | 48 + 15 | 19566 | 44345/54476 | 14781.7/54476.0 |
+| C | 300 | 1241629 | 1155507 | 86122 | 18/17 | 60 + 19 | 124162 | 328679/454983 | 109559.7/454983.0 |
+| C | 1440 | 7154098 | 5464685 | 1689413 | 21/20 | 69 + 22 | 715409 | 1476464/2235328 | 492154.7/2235328.0 |
+| D | 5 | 2400 | 0 | 2400 | 0/0 | 6 + 2 | 240 | 40/55 | 13.3/55.0 |
+| D | 15 | 7200 | 0 | 7200 | 0/0 | 6 + 2 | 720 | 40/55 | 13.3/55.0 |
+| D | 30 | 14400 | 0 | 14400 | 0/0 | 6 + 2 | 1440 | 40/55 | 13.3/55.0 |
+| D | 60 | 28800 | 0 | 28800 | 0/0 | 6 + 2 | 2880 | 40/55 | 13.3/55.0 |
+| D | 300 | 144000 | 0 | 144000 | 0/0 | 6 + 2 | 14400 | 40/55 | 13.3/55.0 |
+| D | 1440 | 691200 | 0 | 691200 | 0/0 | 6 + 2 | 69120 | 40/55 | 13.3/55.0 |
+
+La primera pausa de 300 s sin comprar se cumplió a los 16 min 23 s en A, 17 min 24 s en B y 24 min 46 s en C. D no invierte por definición. C lideró en producción bruta a partir del corte de 15 minutos. A las 24 h, la siguiente potencia de C tarda unos 5,7 días en amortizarse al mismo ritmo. Son proyecciones de juego continuo, sin ingresos desconectado ni evidencia de retención.
+
+## Rendimiento local
+
+Medianas aproximadas de tres series con calentamiento, usando `os.clock` en la CLI. A escala 8,75 × 10¹⁰⁰⁰⁰, 50 000 ciclos de suma, resta y comprobación tardaron 137 ms, 100 000 comparaciones 53 ms y 50 000 formatos 46 ms. En niveles superiores a 10 000, 10 000 precios de ×100 tardaron 290 ms. Con el saldo gigante, 200 consultas MAX tardaron 100 ms y 200 transacciones MAX completas 105 ms. Las cifras excluyen red, renderizado y rendimiento real en móvil.
+
+## Pendiente en Studio · bloque 2
+
+1. Reabrir `build/Portal.rbxlx` desde disco, F5 y completar la guía. Comprobar la terminal violeta antes y después de evolucionar. Usar Q, Y del mando o aviso táctil. Verificar los dos precios iniciales y los beneficios de ×1.
+2. Con 40–54 de energía sin gastos previos en repetibles, potencia MAX debe ofrecer un nivel y generador ninguno. Con menos de 9 146 desde nivel cero, ×10 de potencia debe quedar deshabilitado. Verificar que cambiar modo no gasta energía. Comprar MAX, superar nivel 5 y comprobar previsión, gasto, producción y continuidad del remanente.
+3. Para probar ×100 sin esperar, en una sesión local de edición sin Rojo conectado, insertar temporalmente `state.energy = require(script.Parent.Rules.Amount).new(1, 30)` dentro de la rama de compra confirmada `if action == "Upgrade" then` en `ServerScriptService.PortalServer.main`, antes de enviar el estado. Ejecutar F5 y evolucionar. Comprobar ×10, ×100 y MAX, incluido el rechazo de ×1 tras agotar el saldo asequible. Descartar la edición sin guardar ni publicar. El build entregado no incluye ese saldo.
+4. Confirmar un único aviso, animación y sonido por lote, ninguno ante rechazo. Revisar iconos, tarjetas, sufijos, cifras largas, extracción y avisos agrupados en español e inglés. Verificar navegación con mando, móvil, tablet y PC, cierre por distancia o muerte, dos clientes, replicación, rendimiento y errores de consola.
+
+## Historial de fase 2, bloque 1 · aprobado por el usuario
 
 Pasaron pruebas Luau de economía inicial, onboarding, layout anterior, compras e inversión. Análisis estricto de módulos puros y pruebas, compilación y build Rojo correctos. XML con Economy, UpgradePanel, GroundGuide, Onboarding, un RemoteEvent y seis AudioPlayer. Sin ejecución de Studio.
 
@@ -21,8 +118,8 @@ La razón entre producción activa total y pasiva para la misma instalación es 
 
 1. Reabre desde disco `build/Portal.rbxlx`. Con F5 completa el tutorial. Antes de evolucionar verifica que no se ofrecen las dos compras.
 2. Espera al cierre de la guía y usa Q, Y del mando o el aviso táctil en la terminal violeta. Comprueba los precios 40 y 55. Con saldo insuficiente no debe sonar una compra.
-3. Compra potencia y vuelve a la estación azul. Debe dar 6 por pulso y mantener 2/s. Compra generación y verifica 3/s. Comprueba el gasto, el siguiente precio, el tope, el sonido, la animación y que no cambie la etapa.
-4. Aléjate, reaparece y prueba también con dos clientes. Verifica cierre, rechazo a distancia, aislamiento, foco de mando, legibilidad móvil y ambos idiomas. El layout simulado aún no prueba la nueva ventana.
+3. Compra potencia y vuelve a la estación azul. Debe dar 6 por pulso y mantener 2/s. Compra generación y verifica 3/s. Comprueba el gasto, el siguiente precio, el paso del nivel 5, el sonido, la animación y que no cambie la etapa.
+4. Aléjate, reaparece y prueba también con dos clientes. Verifica cierre, rechazo a distancia, aislamiento, foco de mando, legibilidad móvil y ambos idiomas. La simulación de tamaños no comprueba el renderizado.
 
 ## Historial de fase 1.4
 

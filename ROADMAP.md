@@ -57,11 +57,12 @@ Experiencia aprobada por el usuario. Las casillas pendientes conservan comprobac
 ### 2.2 Fundamentos económicos y números grandes · parcial
 
 - [x] Centralizar configuraciones iniciales y verificar que se conserva la economía del tutorial.
-- [ ] Definir representación y migración. Probar límites, sufijos, precisión y redondeo.
+- [x] Migrar saldos, cotizaciones y extracción. Probar precisión, exponentes, formato y serialización v1 en Luau.
+- [ ] Verificar transporte y lectura de cifras extremas en Studio y dispositivos reales.
 
 ### 2.3 Sistema modular de mejoras · parcial
 
-- [x] Probar dos ramas repetibles, precios, máximos, aislamiento y producción.
+- [x] Probar dos ramas configurables por encima del nivel 5, costes iniciales, aislamiento y producción.
 - [ ] Validar en Play terminal, proximidad, rechazos, controles y efectos de compra en ambos idiomas.
 - [ ] Ampliar el catálogo y comprobar requisitos de mejoras únicas y permanentes cuando proceda.
 
@@ -69,26 +70,33 @@ Experiencia aprobada por el usuario. Las casillas pendientes conservan comprobac
 
 - [ ] Probar dos rutas de inversión sin exclusiones permanentes.
 
-### 2.5 Evoluciones del portal
+### 2.5 Evoluciones del portal · parcial
 
-- [ ] Simular requisitos e integrar las etapas 3–10 una por entrega, validando capacidad y silueta de cada una.
+- [x] Probar en Luau el coste doble, requisitos y beneficios del Portal experimental, sesión v2 y lectura de v1.
+- [ ] Validar en Play marco, transformación, trayectoria, colisiones y sonido de la tercera etapa.
+- [ ] Simular requisitos e integrar etapas 4–10 una por entrega.
 
-### 2.6 Fabricación y utilidad de materia dimensional
+### 2.6 Fabricación y utilidad de materia dimensional · parcial
 
-- [ ] Probar una receta directa con consumo único de materia.
+- [x] Probar el consumo único de materia y la producción independiente del extractor en Luau.
+- [ ] Validar en Play banco, indicaciones, montaje y funcionamiento tras reaparecer.
+- [ ] Ampliar recetas y ubicaciones cuando se autorice.
 
-### 2.7 Compras múltiples y máxima disponible
+### 2.7 Compras múltiples y máxima disponible · validación en Studio pendiente
 
-- [ ] Comparar el coste de compras agrupadas con las unitarias y probar el límite asequible.
+- [x] Comparar ×1, ×10, ×100 y MAX con precios sucesivos, remanente y límites de saldo y nivel en Luau.
+- [ ] Probar selector, previsualización, confirmación y audio únicos por compra en Play.
 
-### 2.8 Simulación y equilibrio económico
+### 2.8 Simulación y equilibrio económico · parcial
 
-- [x] Comparar cuatro estrategias locales a 1,5 pulsos/s.
+- [x] Simular seis rutas desde cero hasta Portal experimental.
+
+- [x] Comparar cuatro estrategias locales a 1,5 pulsos/s, de 5 min a 24 h. Medir esperas y amortización.
 - [ ] Medir tiempo hasta la primera compra a distintas frecuencias y revisar progresión activa frente a pasiva.
 
 ## 3. Automatización
 
-- [ ] Fabricar una máquina con materia y verificar el gasto una sola vez.
+- [ ] Validar la primera máquina con dos clientes y ampliar la automatización industrial.
 - [ ] Asignar y retirar un trabajador y comprobar la diferencia de producción.
 
 ## 4. Mundo y dimensiones

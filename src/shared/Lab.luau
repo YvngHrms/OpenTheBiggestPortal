@@ -11,6 +11,7 @@ local ice = Color3.fromRGB(230,239,235)
 local cyan = Color3.fromRGB(44,176,255)
 local violet = Color3.fromRGB(169,97,239)
 local jade = Color3.fromRGB(42,214,177)
+local Rules = require(game:GetService("ReplicatedStorage"):WaitForChild("PortalRules"):WaitForChild("Progression"))
 local Lab = { reach = 7 }
 local sites = { Pulse = cf(-5.8,0,1.72), Upgrade = cf(5.8,0,1.72), Collector = cf(4.4,0,-2.5), Auto = cf(-4.4,0,-2.5) }
 
@@ -117,6 +118,72 @@ function Lab.build(player, slot)
 	lab.Parent = workspace
 	player.RespawnLocation = spawn
 	return lab
+end
+
+-- Reserved east bay. All coordinates remain relative to this owner's plot.
+local bay = cf(32,0,-1)
+function Lab.workshop(lab)
+	if lab:FindFirstChild("Craft") then return end
+	local pad = lab:GetPivot()*bay
+	local desk = pad*cf(-4.6,0,2.2)*angles(0,-0.75,0)
+	disc(lab,"Assembly",pad,3.8,0.22,navy)
+	disc(lab,"Mount",pad*cf(0,0.14,0),3.48,0.09,steel)
+	solid(part(lab,"Bench",vec(2.4,2.6,1.3),desk*cf(0,1.3,0),ice))
+	local screen = desk*cf(0,2.9,0)*angles(-0.56,0,0)
+	solid(part(lab,"Craft",vec(3,1.65,0.4),screen,navy))
+	for i=0,2 do
+		part(lab,"Trace",vec(2-i*0.4,0.12,0.06),screen*cf(-i*0.2,0.35-i*0.35,0.22),jade,neon)
+	end
+end
+
+function Lab.install(lab)
+	if lab:FindFirstChild(Rules.extractor.machine) then return end
+	local pad = lab:GetPivot()*bay
+	local m = Instance.new("Model")
+	m.Name = Rules.extractor.machine
+	m.WorldPivot = pad
+	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	solid(disc(m,"Plinth",pad*cf(0,0.51,0),3.25,0.68,ice))
+	disc(m,"Socket",pad*cf(0,0.92,0),2.88,0.22,navy)
+	solid(disc(m,"Chamber",pad*cf(0,1.8,0),1.25,1.6,violet,Enum.Material.Glass)).Transparency=0.46
+	disc(m,"Intake",pad*cf(0,2.66,0),1.48,0.24,ice)
+	disc(m,"Collector",pad*cf(0,2.82,0),1.1,0.12,violet,neon)
+	for _,side in {-1,1} do
+		local axis=pad*cf(side*2.35,3.02,0)
+		solid(part(m,"Fork",vec(0.82,4.2,1.24),axis,navy))
+		disc(m,"Joint",axis*cf(0,2,0),0.68,1.54,steel,nil,true)
+		part(m,"Jaw",vec(0.82,2.35,1.1),axis*cf(-side*0.52,2.86,0)*angles(0,0,side*0.56),ice)
+		part(m,"Magnet",vec(0.55,0.75,1.22),axis*cf(-side*1.14,3.72,0),cyan,neon)
+		part(m,"Conduit",vec(16,0.12,0.21),pad*cf(-10,0.12,side*0.48),steel)
+	end
+	local core = part(m,"Core",vec(1,1.42,1),pad*cf(0,5.86,0)*angles(0,0,0.78),violet,neon)
+	Geometry.light(core,violet,1,7)
+	part(m,"Stream",vec(0.11,3,0.11),pad*cf(0,4.35,0),jade,neon)
+	for i=1,3 do
+		part(m,"Grain"..i,vec(0.13,0.23,0.13),pad*cf(0,4+i*0.32,0),ice,neon)
+	end
+	m.Parent=lab
+end
+
+function Lab.frame(lab)
+	if lab:FindFirstChild("Stabilizers") then return end
+	local frame=Instance.new("Folder")
+	frame.Name="Stabilizers"
+	local center=cf(lab.Seal.Position)
+	for i=0,15 do
+		local axis=center*angles(0,0,i*math.pi/8)
+		part(frame,"Arc",vec(1.45,0.72,1.38),axis*cf(0,3.62,0),navy)
+		part(frame,"Shell",vec(1.48,0.37,1.52),axis*cf(0,3.97,0),if i%4==0 then steel else ice)
+		for _,side in {-1,1} do
+			part(frame,"Inlay",vec(1.08,0.1,0.07),axis*cf(0,3.57,0.71*side),if i%4==0 then jade else cyan,neon)
+		end
+	end
+	for _,side in {-1,1} do
+		part(frame,"Brace",vec(0.68,3.85,1.75),center*cf(side*3.35,-2.36,0)*angles(0,0,-side*0.16),steel)
+	end
+	local diameter = Rules.stages[3].diameter
+	lab.Seal.Size=vec(1.58,diameter,diameter)
+	frame.Parent=lab
 end
 
 function Lab.decorate(lab)

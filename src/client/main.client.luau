@@ -2,6 +2,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local rules = ReplicatedStorage:WaitForChild("PortalRules")
+local A = require(rules:WaitForChild("Amount"))
+local Pricing = require(rules:WaitForChild("Pricing"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Hud = require(script.Parent:WaitForChild("Hud"))
 local Lab = require(ReplicatedStorage:WaitForChild("PortalShared"):WaitForChild("Lab"))
@@ -16,8 +19,8 @@ for _, name in {"Seal", "Meter", "Pulse", "Upgrade", "AutoCore", "AutoLens", "Pu
 end
 local effects, showCharge = Lab.decorate(lab)
 local updatePortal, animate = Portal.create(effects, lab)
-local render = Hud.create(player:WaitForChild("PlayerGui"), lab, Lab.reach, function(action)
-	remote:FireServer(action)
+local render = Hud.create(player:WaitForChild("PlayerGui"), lab, Lab.reach, function(action, ...)
+	remote:FireServer(action, ...)
 end)
 
 -- Camera and locomotion stay under Roblox's native player scripts.
@@ -27,12 +30,15 @@ task.spawn(Audio.start, lab)
 script.Destroying:Connect(Audio.stop)
 local previous
 remote.OnClientEvent:Connect(function(state, action)
-	local extracted = previous ~= nil and state.matter > previous.matter
+	if not Pricing.validSnapshot(state) then return end
+	local extracted = previous ~= nil and A.compare(state.awarded, 0) > 0
+	if action=="Evolve" and (not previous or previous.level>=state.level) then return end
+	if action=="Craft" and (not previous or previous.installed) then return end
 	previous = state
 	render(state, action)
 	showCharge(state.charge / state.threshold)
-	updatePortal(state.level, extracted, action == "Pulse")
-	local purchase = action == "Power" or action == "Output"
+	updatePortal(state.level, extracted, action == "Pulse",state,action)
+	local purchase = Pricing.items[action] ~= nil or action == "Craft" or action == "Evolve"
 	Audio.confirm(state.level, extracted and not purchase, if purchase then "Upgrade" else action)
 end)
 

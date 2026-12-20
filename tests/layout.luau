@@ -8,6 +8,9 @@ local viewports = {
 for _, size in viewports do
 	local w, h = size[1], size[2]
 	local inset = 58
+	local panel = Layout.panelScale(w, h-inset)
+	assert(panel * 500 <= w-15.99 and panel * 376 <= h-inset-15.99)
+	assert(panel * 68 >= 40 and panel * 92 >= 48, "purchase targets too small")
 	local scale = Layout.scale(w, h - inset)
 	assert(480 * scale <= w - 23.99, "HUD too wide")
 	local guidedY = Layout.paceY(w, scale, true)
