@@ -27,9 +27,12 @@
     "SoundService": {
       "PortalAudio": {
         "$className": "Folder",
-        "Pulse": { "$className": "AudioPlayer" },
-        "Extract": { "$className": "AudioPlayer" },
-        "Upgrade": { "$className": "AudioPlayer" }
+        "Music": { "$className": "AudioPlayer", "$properties": { "Asset": "rbxassetid://1839824120" } },
+        "Pulse": { "$className": "AudioPlayer", "$properties": { "Asset": "rbxassetid://9125397351" } },
+        "Extract": { "$className": "AudioPlayer", "$properties": { "Asset": "rbxassetid://9126073001" } },
+        "Upgrade": { "$className": "AudioPlayer", "$properties": { "Asset": "rbxassetid://9119816710" } },
+        "Portal": { "$className": "AudioPlayer", "$properties": { "Asset": "rbxassetid://9125674129" } },
+        "Generator": { "$className": "AudioPlayer", "$properties": { "Asset": "rbxassetid://1842359866" } }
       }
     }
   }

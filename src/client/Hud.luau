@@ -7,24 +7,25 @@ local Layout = require(script.Parent:WaitForChild("Layout"))
 
 local english = {
 	energy = "ENERGY", matter = "DIMENSIONAL MATTER", pulse = "PULSE", upgrade = "EXPAND",
-	walk = "WALK", run = "RUN", guide = "Approach the cyan console", auto = "LV. 2   •   AUTO ONLINE", price = "%d energy  ·  Auto +%d/s",
+	walk = "WALK", run = "RUN", guide = "Approach the blue station", auto = "LV. 2   •   AUTO ONLINE", price = "%d energy  ·  Auto +%d/s",
 	gain = "+%d energy", need = "Need %d more energy", extracted = "+%d MATTER", loading = "Connecting…",
 }
 local spanish = {
 	energy = "ENERGÍA", matter = "MATERIA DIMENSIONAL", pulse = "PULSO", upgrade = "AMPLIAR",
-	walk = "ANDAR", run = "CORRER", guide = "Acércate a la consola azul", auto = "NV. 2   •   AUTO ACTIVO", price = "%d energía  ·  Auto +%d/s",
+	walk = "ANDAR", run = "CORRER", guide = "Acércate a la estación azul", auto = "NV. 2   •   AUTO ACTIVO", price = "%d energía  ·  Auto +%d/s",
 	gain = "+%d energía", need = "Faltan %d de energía", extracted = "+%d MATERIA", loading = "Conectando…",
 }
 local text = if string.sub(LocalizationService.RobloxLocaleId, 1, 2) == "es" then spanish else english
 
-local ink = Color3.fromRGB(9, 15, 33)
-local panel = Color3.fromRGB(22, 32, 57)
+local ink = Color3.fromRGB(20, 39, 59)
+local panel = Color3.fromRGB(40, 64, 82)
 local muted = Color3.fromRGB(180, 199, 222)
 local white = Color3.fromRGB(244, 249, 255)
-local cyan = Color3.fromRGB(82, 231, 251)
+local cyan = Color3.fromRGB(92, 224, 214)
 local purple = Color3.fromRGB(211, 166, 255)
 local offset = UDim2.fromOffset
 
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local Hud = {}
 
 local function box(parent, name, x, y, w, h, color, radius, isButton)
@@ -78,6 +79,42 @@ local function station(part, key, button, onTrigger)
 end
 
 -- Toggle the speed cap only. Roblox still handles steering, analog input and jumping.
+local function addAudioControls(screen, top)
+	local toggle = box(screen, "Audio", 8, 8, 96, 48, panel, 12, true)
+	label(toggle, "Title", "Audio", 4, 4, 88, 40, white, 15)
+	local controls = box(screen, "Mix", 0, 8, 480, 82, ink, 18)
+	controls.AnchorPoint = top.AnchorPoint
+	controls.Position = top.Position
+	controls.Visible = false
+	local size = Instance.new("UIScale")
+	size.Parent = controls
+	for index, channel in {"Music", "Effects"} do
+		local title = if text == spanish then (if index == 1 then "Música" else "Efectos") else channel
+		local button = box(controls, channel, 6 + (index-1)*188, 2, 182, 78, panel, 14, true)
+		local value = label(button, "Value", title .. " 100%", 5, 5, 172, 68, cyan, 21)
+		local volume = 100
+		button.Activated:Connect(function()
+			volume = (volume + 100) % 125
+			value.Text = title .. " " .. volume .. "%"
+			Audio.setVolume(channel, volume / 100)
+		end)
+	end
+	local close = box(controls, "Close", 384, 2, 90, 78, panel, 14, true)
+	label(close, "Title", "×", 0, 0, 90, 78, white, 32)
+	local guiService = game:GetService("GuiService")
+	local function show(open)
+		controls.Visible = open
+		top.Visible = not open
+		toggle.Visible = not open
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			guiService.SelectedObject = if open then controls.Music else toggle
+		end
+	end
+	toggle.Activated:Connect(function() show(true) end)
+	close.Activated:Connect(function() show(false) end)
+	return toggle, size
+end
+
 local function addPaceControl(screen)
 	local button = box(screen, "Pace", 0, 0, 106, 48, panel, 12, true)
 	button.AnchorPoint = Vector2.new(1, 0)
@@ -136,6 +173,7 @@ function Hud.create(playerGui, lab, reach, request)
 	local topScale = Instance.new("UIScale")
 	topScale.Parent = top
 	local pace = addPaceControl(screen)
+	local audioButton, audioScale = addAudioControls(screen, top)
 	local left, right = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 	box(top, "Divider", 219, 14, 2, 54, panel)
 	label(top, "Title", text.energy, 20, 10, 175, 20, cyan, 15, left)
@@ -155,6 +193,8 @@ function Hud.create(playerGui, lab, reach, request)
 		local scale = Layout.scale(size.X, size.Y)
 		topScale.Scale = scale
 		pace.Position = UDim2.new(1, -8, 0, Layout.paceY(size.X, scale))
+		audioButton.Position = offset(8, pace.Position.Y.Offset)
+		audioScale.Scale = scale
 	end
 	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 	resize()

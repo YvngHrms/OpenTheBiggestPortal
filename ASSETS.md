@@ -1,20 +1,14 @@
-# Recursos del prototipo
+# Recursos · fase 1.3
 
-El laboratorio, el portal, el cristal y el HUD se crean con primitivas de Roblox. No requieren modelos, imágenes, productos ni IDs externos.
+Los seis audios figuran como gratuitos en Creator Store. Se verificaron los ID, el creador, la carga y la reproducción en Play local mediante IsReady e IsPlaying. Se usan por referencia dentro de Roblox bajo las [condiciones de su biblioteca de audio](https://create.roblox.com/docs/audio/assets). No se descargaron archivos ni se presupone licencia de redistribución externa. La experiencia local carece de universo publicado. Queda comprobar acceso en el destino definitivo y aprobar la mezcla de oído.
 
-## Audio pendiente
+| Canal | Recurso e ID | Creador | Volumen | Uso |
+| --- | --- | --- | --- | --- |
+| Music | [Ambient Electronica · 1839824120](https://create.roblox.com/store/asset/1839824120) | APMOfficial | 0,20 | Bucle de 123 s |
+| Pulse | [Blip Tone Single High Pitch Synth Blip Stacc · 9125397351](https://create.roblox.com/store/asset/9125397351) | ProSoundEffects | 0,35 | 0–0,18 s |
+| Extract | [Synth Sparkle Tone High Pitch Bell Tone Ding · 9126073001](https://create.roblox.com/store/asset/9126073001) | ProSoundEffects | 0,45 | 0,13–0,91 s |
+| Upgrade | [Synth Power Up Multi Tone Wind Ups Rise 2 · 9119816710](https://create.roblox.com/store/asset/9119816710) | ProSoundEffects | 0,60 | 0,34–1,83 s |
+| Portal | [Metallic Glow Constant Deep Ticking Bassy Hu · 9125674129](https://create.roblox.com/store/asset/9125674129) | ProSoundEffects | 0,15 | Bucle 13,51 s en Seal, hasta 32 studs |
+| Generator | [Machine Hum · 1842359866](https://create.roblox.com/store/asset/1842359866) | APMOfficial | 0,12 | Bucle 40,53 s en AutoCore, hasta 22 studs |
 
-Faltan tres efectos originales o con licencia y permiso de uso en la experiencia. Los tres están vacíos. El cliente centraliza su reproducción 2D en `src/client/Audio.luau`.
-
-| AudioPlayer | Sonido necesario | Cuándo debe oírse |
-| --- | --- | --- |
-| Pulse | Chispa eléctrica breve, hasta 0,2 s | Pulso confirmado sin extracción |
-| Extract | Campanada cristalina de 0,5 a 0,8 s | Salida del cristal, también en automático |
-| Upgrade | Barrido ascendente de 1 a 1,5 s | Compra confirmada |
-
-1. En Studio importa o selecciona cada audio autorizado en el Administrador de recursos. Comprueba los permisos para esta experiencia y copia su ID real.
-2. Fuera de Play abre `SoundService > PortalAudio` en Explorer. Selecciona cada AudioPlayer y establece `Asset` con el prefijo `rbxassetid://` seguido del ID. Deja `Looping` desactivado.
-3. Prueba los tres eventos por separado. Una extracción sustituye al sonido del pulso. Guarda una copia del lugar si quieres conservar la prueba.
-4. Rojo regenera el archivo de build. Para conservar la asignación en el proyecto, registra los valores reales de `Asset` en las propiedades de los AudioPlayer en `default.project.json` y vuelve a comprobar el build.
-
-La música ambiental cósmica en bucle y la mezcla final quedan para la fase 9. No hay música configurada.
+Los ID están en `default.project.json` bajo SoundService → PortalAudio. Volúmenes, regiones, bucles y distancias en `src/client/Audio.luau`. Si un recurso deja de estar disponible, selecciona un audio autorizado en Creator Store, copia su ID en Asset dentro del proyecto Rojo, comprueba los recortes y repite las pruebas. No se requieren modelos ni texturas externas.

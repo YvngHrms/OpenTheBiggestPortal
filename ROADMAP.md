@@ -9,7 +9,9 @@ Una casilla marcada indica que existe evidencia en [TESTING.md](TESTING.md). Sol
 - [x] Ejecutar pruebas locales de lógica y distribución del HUD con Luau.
 - [ ] Abrir el lugar en Studio y verificar la sincronización de un cambio de prueba con Rojo.
 
-## 1. Prototipo vertical · 1.1 Integración 3D
+## 1. Prototipo vertical
+
+### 1.1 Integración 3D
 
 - [x] Verificar la economía de pulsos, extracción, compra única y producción en sesión con pruebas Luau.
 - [x] Comprobar el aislamiento y la limpieza de dos sesiones con servicios simulados.
@@ -22,6 +24,20 @@ Una casilla marcada indica que existe evidencia en [TESTING.md](TESTING.md). Sol
 - [ ] Probar los controles en PC, móvil y mando, y los textos en inglés y español.
 - [ ] Repetir con dos clientes reales y confirmar saldos independientes.
 - [ ] Asignar y escuchar los tres efectos de [ASSETS.md](ASSETS.md). Confirmar que no se duplican.
+
+### 1.2 Reconstrucción visual
+
+- [x] Comprobar en Play la aparición en la cuenca, los accesos, la extracción, el cambio de geometría y el generador.
+- [x] Medir instancias iniciales y tras la compra.
+- [x] Aprobación visual del usuario de 1.2 — paisaje, luz, recorrido, dos etapas, máquinas, extracción y HUD.
+- [ ] Medir fluidez en móvil y validar con dos jugadores reales.
+
+### 1.3 Identidad sonora
+
+- [x] Asignar seis audios gratuitos y comprobar carga y reproducción local en Play.
+- [x] Verificar exclusión de pulso y extracción, activación del generador y mezcla por canales.
+- [ ] Escuchar bucles y efectos, evaluar distancia y ajustar los niveles.
+- [ ] Validar botones de audio por dispositivo y comprobar permisos en el universo de destino cuando exista.
 
 ## 2. Economía y progresión
 

@@ -20,11 +20,13 @@ El mundo previsto conectará una zona central multijugador con parcelas personal
 
 ## Primer experimento jugable
 
-El jugador aparece en su laboratorio aislado. La estación cian genera pulsos y la violeta amplía el portal. La extracción envía un cristal al colector y abona la materia automáticamente. El paso a través del aro permanece cerrado. Quedan dos espacios para futuras máquinas.
+El jugador aparece en su laboratorio aislado. La estación azul genera pulsos y la violeta amplía el portal. La extracción envía un cristal al colector y abona la materia automáticamente. El paso a través del aro permanece cerrado. Quedan dos espacios para futuras máquinas.
 
-Cada pulso genera 2 de energía. Por cada 10 generados se extrae 1 de materia sin descontar energía. La única ampliación cuesta 20 de energía, agranda el portal un 32 %, eleva el pulso a 4 y enciende un generador de 2 por segundo. Son valores provisionales. La materia se acumula sin uso todavía. Cada sesión comienza desde cero.
+Cada pulso genera 2 de energía. Por cada 10 generados se extrae 1 de materia sin descontar energía. La única ampliación cuesta 20 de energía, transforma la grieta dimensional en una distorsión con estabilizadores, eleva el pulso a 4 y enciende un generador de 2 por segundo. Son valores provisionales. La materia se acumula sin uso todavía. Cada sesión comienza desde cero.
 
 ## Dirección a largo plazo
+
+[ART_DIRECTION.md](ART_DIRECTION.md) define la identidad del complejo natural, sus máquinas y las evoluciones visuales.
 
 - Diez evoluciones visuales y seis dimensiones explorables. Estética low-poly futurista, anillos geométricos, partículas, luz y flujos energéticos. Dar identidad sonora propia a cada descubrimiento.
 - Progresión abierta mediante árboles de mejoras, máquinas, trabajadores, producción desconectado hasta 24 horas y dos capas de prestigio.

@@ -57,7 +57,7 @@ remote.OnServerEvent:Connect(function(player, action, ...)
 
 	if Economy.request(state, os.clock(), action, ...) then
 		if action == "Upgrade" then
-			labs[player].Seal.Size = Vector3.new(0.9, 7.4, 7.4)
+			labs[player].Seal.Size = Vector3.new(1.65, 4.5, 4.5)
 		end
 		remote:FireClient(player, Economy.snapshot(state), action)
 	end

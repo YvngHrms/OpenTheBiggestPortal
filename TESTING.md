@@ -1,20 +1,33 @@
-# Pruebas · integración 3D
+# Pruebas · fase 1.3
 
-## Resultados del 20 de diciembre de 2026
+- Compilación Luau, análisis de los módulos puros y pruebas de economía y layout anteriores superados. Rojo generó el XML con los seis ID comprobados. El test de layout aún no mide el panel de audio.
+- Play en Studio con scripts y pistas sincronizados. La primera ejecución detectó llegada tardía de Seal. Tras esperar los componentes, el arranque mostró seis IsReady, música y portal en reproducción, dos emisores y generador parado. Sin errores nuevos en la consola de esa ejecución.
+- Diez acciones de proximidad por código dieron 20 de energía, ocho Pulse y dos Extract. Una compra activó Upgrade y Generator una sola vez. Se observó extracción automática sin Pulse. Se mantuvieron seis reproductores y seis cables en LabOutput, más el enlace del oyente. Se comprobó la curva del portal a 4 y 32 studs.
+- Una prueba local temporal del módulo activo silenció música, bajó efectos al 50 % y después a cero. La energía siguió aumentando. Se restauró el volumen. No se operaron botones físicos ni se escuchó el resultado.
 
-| Prueba | Resultado observado |
-| --- | --- |
-| Luau 0.751 y Rojo 7.8.1 | Compilación, análisis estricto de Economy, Layout y tests, build y sourcemap correctos. XML con R15, cámara Classic, zoom 5–22, siete módulos, un evento y tres AudioPlayer vacíos. |
-| tests/economy.luau | Pasan límites, entradas inválidas, compra única, saldo insuficiente, extracción, remanente, tiempo transcurrido, aislamiento y reinicio. |
-| tests/layout.luau | Pasan tamaños y separación del HUD, aviso y selector de paso en ocho resoluciones simuladas. El antiguo cálculo de cámara fija se retiró. |
-| Play en Studio | Los siete scripts modificados en el lugar abierto coincidían con los locales. Apareció un R15 en Arrival sobre metal, cámara Custom siguiendo al Humanoid, zoom mínimo 5. Se desplazó con MoveTo hasta ambas estaciones. |
-| Salto y reaparición | Asignar Jump desde la prueba no produjo elevación medible. Al simular el estado de salto subió 7,27 studs y aterrizó sobre metal. LoadCharacterAsync devolvió el R15 al punto inicial con cámara, HUD y saldo de sesión. Falta validar la entrada nativa. |
-| Interacción por código | InputHoldBegin/End activó los avisos. Un pulso lejano, una cantidad adicional y una compra desde la estación equivocada no cambiaron el saldo. Cambió el ángulo del aro. En el pulso 5 había 10 de energía y 1 de materia, con un cristal en vuelo. En el 10 había 20 y 2. |
-| Mejora | Tras comprar se observaron 0 de energía, escala 1,32, aviso de compra deshabilitado, pulso anunciado de +4 y tasa +2/s. Tras cinco ciclos había 10 de energía y 3 de materia. |
-| Superficies | El servidor confirmó colisión en suelo, baranda y consolas. En una segunda instancia temporal a 512 studs se verificaron anclajes, punto de aparición y 20 rayos sobre los accesos. No se conectó un segundo jugador real. |
-| Audio | Los tres Asset estaban vacíos. No hay música ni reproducción de efectos comprobada. |
+## Escucha pendiente
 
-Tamaños simulados de 320×568, 390×844, 568×320, 844×390, 1024×768, 1366×768, 1920×1080 y 2560×1080. Sin inspección visual. Play se ejecutó en la sesión abierta de Portal.rbxlx sincronizada por código. El archivo nuevo Portal3D.rbxlx se comprobó como XML, sin abrirlo por separado.
+1. Abre `build/Portal.rbxlx` y pulsa F5. Comprueba que entra la música, que el portal se atenúa al alejarte y que el generador empieza apagado.
+2. Usa E diez veces junto a la estación azul. Los pulsos 5 y 10 deben sonar cristalinos sin doble golpe. Compra con Q junto a la violeta y compara barrido, motor y extracción automática.
+3. En Audio pulsa Música o Efectos para recorrer 100, 75, 50, 25 y 0 %. Cierra con ×. Comprueba silencio, recuperación y navegación con mando, ratón y táctil en ambos idiomas.
+4. Escucha más de 123 segundos para valorar empalmes, fatiga, mezcla y sincronía. Probar también en el universo de destino cuando exista.
+
+## Historial de fase 1.2
+
+## Comprobaciones automáticas
+
+- Luau 0.751 compiló src y tests. Pasaron análisis estricto de Economy, Layout y pruebas, economía y ocho tamaños simulados de HUD. Rojo 7.8.1 generó Portal.rbxlx y sourcemap. XML comprobado con ocho módulos, R15, cámara Classic, evento y tres pistas vacías.
+- En Play de Studio con scripts sincronizados por código se observó R15 en Arrival, cámara Custom sobre el Humanoid y HUD. MoveTo alcanzó ambas estaciones. El salto simulado subió 6,96 studs y aterrizó. La acción de paso seguía habilitada.
+- Los avisos activados por código dieron 10 de energía y 1 de materia al quinto pulso, 20 y 2 al décimo. Cristal en vuelo con estela. Un pulso lejano, argumentos adicionales y una compra a distancia no cambiaron el saldo.
+- Tras pagar quedaron 0 y 2. Aparecieron estabilizadores, cambió el ancho del núcleo, se desactivó la compra y giró el generador. Tasa +2/s, pulso anunciado +4. En la repetición final se observaron 20 y 4 tras producción automática.
+- Segunda parcela temporal separada 512 studs, cierre independiente y 20 rayos sobre accesos despejados. Colisiones presentes en suelo, estaciones, pilares, cristaleras y cubiertas. Se desambiguaron copas y cubiertas y se repitió la comprobación. Sin errores nuevos observados en consola.
+- Descendientes de Lab y LabEffects en cliente, sin avatar ni HUD. Antes 101 + 75 = 176. Ahora 254 + 77 = 331, con distorsión 254 + 112 = 366. El cristal reutilizado añade 12 durante el vuelo. Estos recuentos no miden FPS ni memoria.
+
+No se abrió el archivo generado por separado. Sin capturas ni evaluación artística. Faltan pruebas manuales y rendimiento en dispositivos reales.
+
+## Corrección de orilla y entrada
+
+En una parcela temporal de Studio, las 46 piezas de orilla tenían colisión y 23 de 23 rayos verticales detectaron el césped. Las laderas se alejaron del recorrido. Pasaron compilación, pruebas locales y build. Falta recorrer la orilla y revisar la entrada visualmente en el build actualizado.
 
 ## Repetir desde la raíz en PowerShell
 
@@ -22,10 +35,10 @@ Para regenerar el lugar con la copia local de Rojo, fuera de Play y sin cambios 
 
 ```powershell
 New-Item -ItemType Directory -Force -Path build | Out-Null
-& '..\rojo-7.8.1-windows-x86_64\rojo.exe' build -o build/Portal3D.rbxlx
+& '..\rojo-7.8.1-windows-x86_64\rojo.exe' build -o build/Portal.rbxlx
 ```
 
-Para sincronización en directo, ejecuta `serve` en lugar de `build -o build/Portal3D.rbxlx` y conecta el complemento Rojo al proyecto local. Es opcional para abrir el build.
+Para sincronización en directo, ejecuta `serve` en lugar de `build -o build/Portal.rbxlx` y conecta el complemento Rojo al proyecto local. Es opcional para abrir el build.
 
 La CLI oficial de Luau se usó desde una carpeta temporal con SHA-256 verificado. Si tienes los ejecutables accesibles en PATH, repite las pruebas permanentes con estos comandos.
 
@@ -37,11 +50,11 @@ luau-compile --null src tests
 
 ## Validación manual en Studio
 
-1. Abre `build/Portal3D.rbxlx` o usa la sesión ya actualizada. Pulsa **Play (F5)** con Output abierto. El escenario se construye durante Play. Confirma la apariencia de tu avatar, gira la cámara, cambia el zoom y salta. Alterna caminar y correr con **Ctrl izquierdo**, **L3** o el botón de paso.
-2. Recorre los dos espacios laterales, las barandas y la base del portal. Comprueba que no hay enganches ni caídas y que el aro permanece cerrado. Revisa la luz y las líneas de visión desde las consolas.
-3. Acércate a la consola violeta sin saldo y comprueba el aviso. En la cian usa **E**, **X** de Xbox o toca el aviso. Haz diez pulsos espaciados al menos 0,3 s. Comprueba la trayectoria del cristal en los pulsos 5 y 10.
-4. En la violeta usa **Q**, **Y** de Xbox o el aviso táctil. Verifica los resultados de la tabla y vuelve a la cian para probar el pulso mejorado. Al alejarte deben desaparecer los avisos. Confirma el reinicio al detener Play.
-5. Prueba móvil vertical y horizontal, PC, mando, español e inglés. Revisa la legibilidad y el espacio para movimiento y salto. Repite con dos clientes reales en **Server & Clients** y verifica que solo progresa quien interactúa.
+1. Abre `build/Portal.rbxlx`. Pulsa **Play (F5)** con Output abierto. El escenario se construye durante Play. Confirma la apariencia de tu avatar, gira la cámara, cambia el zoom y salta. Alterna caminar y correr con **Ctrl izquierdo**, **L3** o el botón de paso.
+2. Recorre los dos espacios laterales, la orilla y la base del portal. Comprueba que no hay enganches ni caídas y que el aro permanece cerrado. Revisa la luz y las líneas de visión desde las consolas.
+3. Acércate a la consola violeta sin saldo y comprueba el aviso. En la azul usa **E**, **X** de Xbox o toca el aviso. Haz diez pulsos espaciados al menos 0,3 s. Comprueba la trayectoria del cristal en los pulsos 5 y 10.
+4. En la violeta usa **Q**, **Y** de Xbox o el aviso táctil. Verifica la nueva silueta, los estabilizadores y el rotor automático y vuelve a la cian para probar el pulso mejorado. Al alejarte deben desaparecer los avisos. Confirma el reinicio al detener Play.
+5. Revisa la grieta por delante, detrás y de lado, la luz exterior, la trayectoria y el destello de recepción. Prueba móvil vertical y horizontal, PC, mando, español e inglés. Revisa la legibilidad y el espacio para movimiento y salto. Repite con dos clientes reales en **Server & Clients** y verifica que solo progresa quien interactúa.
 6. Comprueba la sincronización en vivo de Rojo si la usas. El build permite jugar sin el complemento. Prueba los efectos cuando se hayan asignado según [ASSETS.md](ASSETS.md).
 
 Si falla alguna prueba, anota dispositivo, paso y primer error de Output.
