@@ -56,6 +56,8 @@ local purple = Color3.fromRGB(211, 166, 255)
 local offset = UDim2.fromOffset
 
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local IndustryPanel = require(script.Parent:WaitForChild("IndustryPanel"))
+local I = require(rules:WaitForChild("Industry"))
 local UpgradePanel = require(script.Parent:WaitForChild("UpgradePanel"))
 local Hud = {}
 
@@ -252,6 +254,7 @@ function Hud.create(playerGui, lab, reach, request)
 	local guide = Onboarding.new()
 	local trail = GroundGuide.new(lab)
 	screen.Destroying:Connect(trail.destroy)
+	lab.Destroying:Connect(function() screen:Destroy() end)
 	local goal, notice
 	local finishing = false
 	local noticeId = 0
@@ -297,10 +300,12 @@ function Hud.create(playerGui, lab, reach, request)
 	pulse.MaxActivationDistance = reach
 	upgrade.MaxActivationDistance = reach
 
-	local renderPanel
-	openPanel, renderPanel = UpgradePanel.create(screen, upgrade, request, box, label, {
+	local colors = {
 		ink = ink, panel = panel, white = white, cyan = cyan, purple = purple, muted = muted,
-	})
+	}
+	local renderPanel
+	openPanel, renderPanel = UpgradePanel.create(screen, upgrade, request, box, label, colors)
+	local showFactory,renderFactory=IndustryPanel(screen,request,box,label,colors)
 	local function updateTitles(state)
 		pulse.ActionText = text.pulse
 		pulse.ObjectText = text.gain:format(fmt(state.pulse))
@@ -315,6 +320,56 @@ function Hud.create(playerGui, lab, reach, request)
 	end
 
 	local craft
+	local inspections={}
+	local visited=false
+	local confirmation,untilTime=nil,0
+	local function industryGoal(s,es,lang,desk)
+		local count,upgraded,ready=0,false,nil
+		local check
+		for _,key in I.order do
+			local def=I.items[key]
+			local rank=s.ranks[key]
+			if rank then
+				count+=1
+				upgraded=upgraded or rank>0
+				local model=lab:FindFirstChild(def.model)
+				local dock=model and model:FindFirstChild("Inspect")
+				if dock and not inspections[key] then
+					local prompt
+					prompt=station(dock,Enum.KeyCode.F,Enum.KeyCode.ButtonX,function()
+						showFactory(current,text==spanish,prompt,key)
+					end)
+					prompt.MaxActivationDistance,prompt.Enabled=reach,true
+					inspections[key]=prompt
+				end
+				local prompt=inspections[key]
+				if prompt then
+					prompt.ObjectText=def[lang][1].." · "..rank
+					prompt.ActionText=if es then "INSPECCIONAR" else "INSPECT"
+				end
+				if key~="Auxiliary" and dock and not check then
+					local debt=if def.resource=="matter" then s.matterDebit else s.debit
+					if Pricing.payable(s[def.resource],debt,def.base) then check=dock end
+				end
+			elseif Pricing.payable(s.energy,s.debit,def.energy) and Pricing.payable(s.matter,s.matterDebit,def.matter) then
+				ready=ready or key
+			end
+		end
+		local prefix=(count-1).."/3 · "
+		if count==#I.order then
+			detail.Text=if es then "Instalación completa · Mejora las máquinas en el taller" else "Plant complete · Upgrade machines at the workshop"
+		elseif ready then
+			detail.Text=prefix..(if es then "Taller · Puedes fabricar " else "Workshop · Build ")..I.items[ready][lang][1]
+			return desk
+		elseif check and not upgraded then
+			detail.Text=prefix..(if es then "Inspecciona y mejora tu máquina" else "Inspect and upgrade your machine")
+			return check
+		else
+			detail.Text=prefix..(if es then "Taller · Amplía la energía o refina la materia" else "Workshop · Expand energy or refine matter")
+			if count==1 and not visited then return desk end
+		end
+		return nil
+	end
 	local function nextGoal()
 		if not guide.hidden then return end
 		local s, es = current, text == spanish
@@ -322,23 +377,31 @@ function Hud.create(playerGui, lab, reach, request)
 		local desk = lab:FindFirstChild("Craft")
 		if not craft and desk then
 			craft = station(desk, Enum.KeyCode.F, Enum.KeyCode.ButtonX, function()
-				openPanel(current,text==spanish,craft)
+				if current.level==3 then
+					visited=true
+					trail.set(nil,cyan,Vector3.zero)
+					showFactory(current,text==spanish,craft)
+				else openPanel(current,text==spanish,craft) end
 			end)
 			craft.MaxActivationDistance,craft.Enabled = reach,true
 		end
 		if craft then
 			craft.ActionText = if es then "FABRICACIÓN" else "CRAFTING"
-			craft.ObjectText = recipe[lang][1]
+			craft.ObjectText = if s.level==3 then (if es then "Taller industrial" else "Industrial workshop") else recipe[lang][1]
 		end
 		local stage = Rules.stages[s.level]
 		local mat = if es then "materia" else "matter"
 		local stats = "+"..fmt(s.pulse)..(if es then "/pulso" else "/pulse")
-		if s.installed then stats ..= "  ·  +"..fmt(recipe.output[s.level]).." "..mat.."/"..recipe.interval.."s" end
+		if s.installed then stats ..= "  ·  +"..fmt(I.direct(s.level,s.ranks)).." "..mat.."/"..recipe.interval.."s" end
 		heading.Text = stage[lang].."  ·  "..stats
 		heading.TextColor3 = cyan
 		local destination
 		if s.level == target.order then
-			detail.Text = (if es then "Marco activo · " else "Frame online · ")..target.diameter.." studs  ·  +"..fmt(s.rate).."/s"
+			destination=industryGoal(s,es,lang,desk)
+			if confirmation and os.clock()<untilTime then
+				detail.Text=confirmation
+				destination=nil
+			end
 		elseif not s.installed then
 			local ready=Rules.canPay(s.matter,s.matterDebit,recipe.cost.matter)
 			destination=if ready then desk else lab.Pulse
@@ -460,7 +523,7 @@ function Hud.create(playerGui, lab, reach, request)
 		end)
 	end
 
-	local function render(state, action)
+	local function render(state, action, id)
 		local previous = current
 		current = state
 		if action == "Sync" and state.installed and not previous then guide.hidden=true end
@@ -471,6 +534,15 @@ function Hud.create(playerGui, lab, reach, request)
 		end
 		updateTitles(state)
 		renderPanel(state, text == spanish, action, previous)
+		renderFactory(state,text==spanish,action,id)
+		if action=="Install" then
+			local lang=if text==spanish then "es" else "en"
+			confirmation=I.items[id][lang][1]..(if lang=="es" then " · Instalación en base " else " · Installed at dock ")..state.slots[id]
+			untilTime=os.clock()+2.5
+		elseif action=="Evolve" then
+			confirmation=(if text==spanish then "Marco activo · " else "Frame online · ")..target.diameter.." studs  ·  +"..fmt(state.rate).."/s"
+			untilTime=os.clock()+2.5
+		end
 		updateGuide(state, action)
 		nextGoal()
 		energy.Text = fmt(state.energy)
@@ -481,7 +553,7 @@ function Hud.create(playerGui, lab, reach, request)
 		matter.Text = fmt(state.matter)
 		charge.Text = ("%s / %s"):format(fmt(state.charge), fmt(state.threshold))
 		fill.Size = UDim2.fromScale(state.charge / state.threshold, 1)
-		if previous and (state.awarded>0 or state.direct>0) then
+		if previous and (state.awarded~=0 or state.direct~=0) then
 			matter.TextColor3 = purple
 			TweenService:Create(matter, TweenInfo.new(0.65), {TextColor3 = white}):Play()
 			notifyMatter(A.add(state.awarded,state.direct))
@@ -498,6 +570,7 @@ function Hud.create(playerGui, lab, reach, request)
 		if current then
 			updateTitles(current)
 			renderPanel(current, text == spanish)
+			renderFactory(current,text==spanish)
 			nextGoal()
 			draw()
 		end

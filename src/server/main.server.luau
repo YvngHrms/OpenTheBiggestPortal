@@ -3,6 +3,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Lab = require(ReplicatedStorage:WaitForChild("PortalShared"):WaitForChild("Lab"))
 
+local Factory = require(ReplicatedStorage.PortalShared.Factory)
+local Industry = require(script.Parent.Rules.Industry)
 local Economy = require(script.Parent.Economy)
 local remote = ReplicatedStorage:WaitForChild("PortalEvent")
 local sessions = {}
@@ -27,17 +29,24 @@ for _, player in Players:GetPlayers() do
 	join(player)
 end
 
-local function canOperate(player, action)
+local function canOperate(player, action, id)
 	local lab = labs[player]
 	if Economy.isRepeatable(action) or action == "Evolve" then action = "Upgrade" end
-	if not lab or (action ~= "Pulse" and action ~= "Upgrade" and action ~= "Craft") or not lab:FindFirstChild(action) then
-		return false
+	if not lab then return false end
+	local character=player.Character
+	local root=character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid or humanoid.Health<=0 then return false end
+	local function near(station)
+		return station and (root.Position-station.Position).Magnitude<=Lab.reach+1
 	end
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return root and humanoid and humanoid.Health > 0
-		and (root.Position - lab[action].Position).Magnitude <= Lab.reach + 1
+	if action=="Install" or action=="Tune" then
+		if type(id)~="string" or not Industry.items[id] then return false end
+		if near(lab:FindFirstChild("Craft")) then return true end
+		local machine=lab:FindFirstChild(Industry.items[id].model)
+		return action=="Tune" and machine and near(machine:FindFirstChild("Inspect"))
+	end
+	return (action=="Pulse" or action=="Upgrade" or action=="Craft") and near(lab:FindFirstChild(action))
 end
 
 remote.OnServerEvent:Connect(function(player, action, ...)
@@ -45,7 +54,7 @@ remote.OnServerEvent:Connect(function(player, action, ...)
 		return
 	end
 
-	if action ~= "Sync" and not canOperate(player, action) then
+	if action ~= "Sync" and not canOperate(player, action, ...) then
 		return
 	end
 	local state = sessions[player]
@@ -58,7 +67,7 @@ remote.OnServerEvent:Connect(function(player, action, ...)
 	end
 
 	local now = os.clock()
-	if Economy.isRepeatable(action) or action == "Craft" or action == "Evolve" then
+	if Economy.isRepeatable(action) or action == "Craft" or action == "Evolve" or action=="Install" or action=="Tune" then
 		-- Rate-limit unsuccessful expensive requests as well as successful buys.
 		if now < (nextQuote[player] or 0) then return end
 		nextQuote[player] = now + 0.1
@@ -71,8 +80,12 @@ remote.OnServerEvent:Connect(function(player, action, ...)
 			Lab.install(labs[player])
 		elseif action == "Evolve" then
 			Lab.frame(labs[player])
+			Factory.expand(labs[player])
+		elseif action=="Install" then
+			local id=...
+			Factory.mount(labs[player], id, state.slots[id])
 		end
-		remote:FireClient(player, Economy.snapshot(state), action)
+		remote:FireClient(player, Economy.snapshot(state), action, if action=="Install" or action=="Tune" then (...) else nil)
 	end
 end)
 

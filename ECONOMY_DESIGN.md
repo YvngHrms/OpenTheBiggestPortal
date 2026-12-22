@@ -25,7 +25,7 @@ Todo trabajo manual repetitivo importante debe poder automatizarse. Al liberar t
 
 Objetivo provisional de progreso activo entre 3 y 5 veces el pasivo con instalaciones comparables. Depende de inversión y actividad. Sin detección artificial de actividad ni penalización por inactividad. La producción pasiva debe mantener utilidad avanzada. Producción desconectado futura limitada a 24 horas.
 
-## Implementado · fase 2, bloque 3
+## Implementado hasta fase 3, bloque 1
 
 `Economy` mantiene sesiones y producción. `Rules/Pricing` define las dos ramas, desbloqueos y precios. La sesión empieza a cero. Cada pulso genera 2, con intervalo mínimo de 0,25 s. Cada 10 de producción bruta, manual o automática, conceden 1 de materia y conservan el remanente. Gastar energía no reduce el contador. La materia se usa para la fabricación y la tercera etapa.
 
@@ -47,19 +47,39 @@ Ambas superan el nivel 5 sin cambiar la evolución. Con niveles P y G se obtiene
 - Cada operación única comprueba el saldo confirmado y liquida intervalos vencidos a la tasa anterior. Al evolucionar, el tiempo parcial de cada reloj se convierte en tiempo equivalente según tasa anterior / tasa nueva. El reloj de la máquina comienza al fabricar. Se agrupan los ciclos vencidos en el mismo paso del servidor.
 - En las cinco simulaciones activas el extractor llega entre 45,3 y 79,3 s y la tercera etapa entre 138,7 y 329,3 s. El ahorro pasivo también llega. Se mantienen los valores iniciales hasta medir recorridos y decisiones reales. Véase [TESTING.md](TESTING.md).
 
+### Instalación industrial básica
+
+[Industry](src/server/Rules/Industry.luau) contiene las definiciones. Una máquina por tipo en esta entrega. Generador avanzado, refinería y estabilizador requieren Portal experimental y tres bases intercambiables A/B/C. El extractor mantiene su base fija. Las cuatro mejoras requieren etapa 3 y propiedad. Se compran desde el banco o la propia máquina. E indica energía y M materia. El precio unitario usa el techo de la expresión para el nivel actual n.
+
+| Máquina | Fabricación | Base en etapa 3 | Siguiente nivel | Incremento por nivel |
+|---|---|---|---|---|
+| Extractor auxiliar | 60 M en etapa 2 | 2 M/5 s | 80 × 1,65ⁿ M | +1 M/5 s |
+| Generador avanzado | 1 500 E y 100 M | 15 E/s | 300 × 1,65ⁿ E | +5 E/s |
+| Refinería dimensional | 2 500 E y 180 M | ×1,50 | 150 × 1,70ⁿ M | +0,10 |
+| Estabilizador dimensional | 5 000 E y 350 M | ×1,25 | 1 000 × 1,75ⁿ E | +0,05 |
+
+Sin equipo, su aporte es cero o su factor es uno. Sean G la producción del generador avanzado, S el factor del estabilizador, R el de la refinería y X el nivel del extractor.
+
+- Pulso = (8 + 2P) × S. Energía automática por segundo = (5 + nivel de generación inicial + G) × S.
+- Cada grupo completo de 10 E brutas produce R de materia. El extractor aporta (2 + X) × R cada 5 s. La refinería se aplica una sola vez, sin consumo ni realimentación. El estabilizador solo afecta a la materia a través de la energía.
+- El servidor lleva veinteavos de energía, carga entera de 0 a 9 y décimas de materia compartidas entre ambas fuentes. Liquida ciclos vencidos y convierte la parte inacabada de los relojes según tasa anterior / tasa nueva. Los pulsos y saldos ya concedidos no se recalculan.
+- El máximo técnico de máquina es 10 000 niveles por equipo para mantener exactos los deltas incluso con las ramas originales al límite. Los periodos largos se agrupan por bloques de 2 000 s de energía y 10 ciclos directos que conservan las fracciones. Un coste que no cambia ni el saldo ni el débito se rechaza, también en materia.
+
+Los valores iniciales coinciden con los adoptados. Las cinco rutas activas terminan entre 339 y 585 s. La ruta pasiva desde Distorsión llega en 1 431 s. La ruta que deja de pulsar al instalar la turbina llega en 522,7 s. La ruta equilibrada adelanta la primera instalación a 192,3 s sin desplazamientos. Se prioriza medir el recorrido real antes de ajustar. Las 35 mediciones y amortizaciones están en [TESTING.md](TESTING.md).
+
 ### Representación económica
 
 [Amount](src/server/Rules/Amount.luau) conserva el cero y los valores desde 10⁻⁶ hasta menos de 10¹⁵ como números nativos. Los enteros en ese intervalo son exactos, sin tablas por pulso. Las fracciones ordinarias tienen el redondeo binario de Luau. Fuera de ese intervalo usa dos enteros, `m × 10^(e−14)`, con 10¹⁴ ≤ m < 10¹⁵ y exponente decimal entero entre −100 000 000 y +100 000 000. Hay 15 cifras significativas de almacenamiento. Las potencias admiten exponentes enteros de igual límite absoluto y pueden acumular error. Para las curvas actuales, el mayor error relativo observado cerca del nivel técnico fue 5,12 × 10⁻⁹.
 
 - Se comparan valores internos sin tolerancia. Diferencias de más de 16 órdenes se absorben al sumar o restar. Incluso con menos diferencia, una variación inferior a la resolución puede no mover el saldo. Si un cargo no lo mueve, se acumula como débito pendiente y participa en cada validación posterior. Es un importe sujeto a la misma precisión. Ante un empate aparente tras una compra se conserva lo que faltaba para pagar el nivel adicional.
-- La extracción usa deltas enteros antes de redondear saldos. El servidor fracciona liquidaciones extensas para que producción más remanente sea menor que 10¹⁵. A nivel técnico, pulso y tasa siguen siendo enteros pequeños. Si en el futuro un solo evento supera ese rango habrá que separar el resto antes de redondear. Una ganancia diminuta puede dejar de cambiar los saldos gigantes, aunque siga contando para la extracción.
+- La extracción usa deltas enteros antes de redondear saldos. El servidor fracciona liquidaciones extensas para que producción más remanente sea menor que 10¹⁵. Las tasas pueden ser fraccionarias y se abonan unidades enteras. Si en el futuro un solo evento supera ese rango habrá que separar el resto antes de redondear. Una ganancia diminuta puede dejar de cambiar los saldos gigantes, aunque siga contando para la extracción.
 - Se rechazan importes negativos, NaN, infinitos, formatos no canónicos, divisiones por cero y resultados fuera del dominio. Las operaciones inválidas del módulo fallan con una aserción. El servidor filtra entradas de red antes de calcular y nunca acepta importes del jugador.
-- La red lleva números o pares `{m,e}` y niveles confirmados. La versión 2 conserva saldos, débitos de ambos recursos, niveles, etapa, extractor y remanente. Se admite v1 convirtiendo su indicador de evolución a etapa 1 o 2 sin extractor. Se validan al recuperar y los relojes se reinician. Sin DataStore ni producción desconectado.
+- La red lleva números o pares `{m,e}` y niveles confirmados. La versión 3 conserva los datos de v2, bases, niveles, fracciones y fases de los relojes en la última liquidación. v1 se convierte a etapa 1 o 2. v2 conserva el extractor ya adquirido sin conceder equipos nuevos. Se rechazan bases repetidas, identificadores, fases y niveles inválidos. Sin DataStore ni producción desconectado.
 - `Amount.format` comparte abreviaturas en inglés y español. Usa K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc, Ud, Dd, Td, Qad y Qid hasta 10⁴⁸, con unas tres cifras y salto al sufijo siguiente al redondear. Desde 10⁵¹ usa notación científica. El modo detallado permite leer niveles y beneficios con más cifras. El texto nunca determina la solvencia.
 
 ### Compras repetibles
 
-[Pricing](src/server/Rules/Pricing.luau) es la fuente común para terminal y servidor. El cliente solicita identificador y modo. El servidor recalcula y aplica una transacción sin esperas. ×1, ×10 y ×100 exigen el lote completo. MAX busca el mayor lote asequible por expansión al doble y búsqueda binaria, con una cotización por candidato. Hace O(log(k+1)) consultas para k niveles, cada potencia cuesta O(log nivel). El límite técnico configurable es de 100 000 000 niveles por rama, sin tope de diseño. Revisar dominio y deltas antes de cambiarlo.
+[Pricing](src/server/Rules/Pricing.luau) es la fuente común para terminal y servidor. El cliente solicita identificador y modo. El servidor recalcula y aplica una transacción sin esperas. ×1, ×10 y ×100 exigen el lote completo. MAX busca el mayor lote asequible por expansión al doble y búsqueda binaria, con una cotización por candidato. Hace O(log(k+1)) consultas para k niveles, cada potencia cuesta O(log nivel). El límite técnico configurable es de 100 000 000 niveles por rama original, sin tope de diseño. Revisar dominio y deltas antes de cambiarlo.
 
 El precio de k niveles desde n suma los techos individuales de n a n+k−1. Se precalculan las primeras tarifas con factores racionales de dos decimales y sumas prefijas exactas mientras quepan. La potencia conserva los precios individuales exactos hasta n=61 y el generador hasta n=57. Los lotes que cruzan el umbral añaden ese tramo y calculan el resto como F(fin) − F(inicio), con F(i) = base × crecimientoⁱ / (crecimiento − 1). Por encima de 10¹⁵ se pierde la precisión de unidades y se omite el techo individual en esa cola. No hay descuentos por modo. Con un saldo gigante justo, redondear cada resta puede impedir la última compra individual que entraba en el lote. Nunca se amplía el saldo por tolerancia.
 
@@ -76,7 +96,7 @@ Las repetibles podrán mejorar también extracción, eficiencia y procesamiento.
 
 ## Sistemas de diseño pendientes
 
-Fabricación directa con una o dos materias, coste y resultado visibles y requisito tecnológico solo cuando sea necesario. Evitar cadenas de intermediarios. La estrategia consiste en elegir máquina, momento, cantidad, ubicación, sinergias y eficiencia.
+Ampliar la fabricación directa con uno o dos recursos, coste y resultado visibles y requisito tecnológico solo cuando sea necesario. Evitar cadenas de intermediarios. La estrategia consiste en elegir máquina, momento, cantidad, ubicación, sinergias y eficiencia.
 
 Orden de evoluciones — Grieta dimensional → Distorsión → Portal experimental → Puerta dimensional → Portal industrial → Vórtice gravitatorio → Portal colosal → Puerta planetaria → Nexo cósmico → Singularidad. Se han implementado las tres primeras. Cada salto mejorará o desbloqueará capacidades. Simular requisitos de energía, materia, tecnologías, máquinas, estabilidad y descubrimientos antes de fijar costes de las etapas 4–10.
 

@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local rules = game:GetService("ReplicatedStorage"):WaitForChild("PortalRules")
 local A = require(rules:WaitForChild("Amount"))
 local Pricing = require(rules:WaitForChild("Pricing"))
+local I = require(rules:WaitForChild("Industry"))
 local Rules = require(rules:WaitForChild("Progression"))
 local recipe, target = Rules.extractor, Rules.stages[3]
 local Layout = require(script.Parent:WaitForChild("Layout"))
@@ -130,9 +131,9 @@ function Panel.create(screen, upgradePrompt, request, box, label, colors)
 				lastMode, lastLevel, lastStage = mode, level, state.level
 				lastBalance, lastDebit = state.energy, state.debit
 			end
-			enabled = quote.count > 0 and Pricing.affords(state.energy, state.debit, quote.cost)
+			enabled = quote.count > 0 and Pricing.payable(state.energy, state.debit, quote.cost)
 			name.Text = names[1]
-			info.Text = names[2] .. "  " .. A.format(amount, true) .. " → " .. A.format(A.add(amount, quote.bonus), true)
+			info.Text = names[2] .. "  " .. A.format(amount, true) .. " → " .. A.format(A.add(amount, quote.bonus*I.factor(state.ranks,"Stabilizer")/20), true)
 			value.Text = copy.level .. " " .. A.format(level, true) .. " → " .. A.format(quote.level, true)
 			caption.Text = if not quote.unlocked then copy.locked elseif quote.limited then copy.max
 				elseif enabled then copy.buy .. " +" .. A.format(quote.count, true) else copy.poor

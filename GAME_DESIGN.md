@@ -20,7 +20,7 @@ El mundo previsto conectará una zona central multijugador con parcelas personal
 
 ## Primer experimento jugable
 
-El jugador aparece en su laboratorio aislado. La estación azul genera pulsos y la violeta amplía el portal. La extracción envía un cristal al colector y abona la materia automáticamente. El paso a través del aro permanece cerrado. La plataforma derecha sirve para ensamblar el extractor. La izquierda sigue libre.
+El jugador aparece en su laboratorio aislado. La estación azul genera pulsos y la violeta amplía el portal. La extracción envía un cristal al colector y abona la materia automáticamente. El paso a través del aro permanece cerrado. La plataforma derecha sirve para ensamblar el extractor. La izquierda queda libre hasta el Portal experimental.
 
 Cada pulso genera 2 de energía. Por cada 10 generados se extrae 1 de materia sin descontar energía. La primera ampliación cuesta 20 de energía, transforma la grieta dimensional en una distorsión con estabilizadores, eleva el pulso a 4 y enciende un generador de 2 por segundo. Son valores provisionales. Cada sesión comienza desde cero.
 
@@ -31,6 +31,14 @@ Tras la guía, el jugador decide entre mejorar los pulsos, invertir en generaci�
 El Portal experimental estrena un marco mecánico completo, fragmentos más grandes y mayor capacidad energética y de extracción. El centro permanece cerrado hasta la futura cuarta etapa. [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) recoge los costes y las tasas.
 
 Para futuras analíticas nativas, medir tiempo y abandono hasta primera fabricación, primera producción directa y tercera evolución. No se envían eventos de analíticas en este bloque.
+
+## Primera instalación industrial
+
+Al alcanzar el Portal experimental, el banco derecho abre el catálogo. Las tres bases de la plataforma izquierda admiten cualquier orden. La ubicación se confirma antes de gastar y queda fija durante la sesión, sin ventajas por distancia. El extractor conserva su base y el generador del tutorial no ocupa plaza. Se inspecciona y mejora cada máquina en persona o en el banco.
+
+La turbina alimenta la red. La refinería recibe materia del colector y del extractor. El estabilizador amplifica la producción energética. Los conductos activos unen equipos reales y la orientación sugiere acciones sin bloquear otras inversiones. Al completar las tres bases queda disponible la optimización de las cuatro máquinas. Esta instalación básica precede a la instalación avanzada de varias horas.
+
+Medir más adelante primera fabricación industrial, primera mejora individual, orden de montaje, intervalos y primera instalación completa. No se emiten eventos por ciclo. La presentación de cada modelo está separada del rendimiento económico para permitir futuras variantes visuales.
 
 ## Dirección a largo plazo
 

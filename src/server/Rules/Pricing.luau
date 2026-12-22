@@ -3,6 +3,7 @@
 local A = require("./Amount")
 type Value = A.Value
 local Rules = require("./Progression")
+local I = require("./Industry")
 local Pricing = {}
 
 export type Upgrade = {
@@ -26,13 +27,21 @@ Pricing.items = {
 	},
 } :: {[string]: Upgrade}
 
+-- Keep the original terminal's list separate from machine-only curves.
+local curvesConfig = table.clone(Pricing.items)
+for order,id in I.order do
+	local def=I.items[id]
+	curvesConfig[id]={base=def.base,growth=def.growth,bonus=def.bonus/def.scale,initial=0,limit=I.limit,
+		requires=3,resource=def.resource,category="machine",order=order,en=def.en,es=def.es}
+end
+
 local fixed: {[string]: number} = {["1"] = 1, ["10"] = 10, ["100"] = 100}
 function Pricing.validMode(mode: unknown): boolean
 	return type(mode) == "string" and (mode == "MAX" or fixed[mode] ~= nil)
 end
 
 function Pricing.validLevel(id: string, level: number): boolean
-	local item = Pricing.items[id]
+	local item = curvesConfig[id]
 	return item ~= nil and type(level) == "number" and level % 1 == 0
 		and level >= item.initial and level <= (item.limit or Pricing.LIMIT)
 end
@@ -68,7 +77,7 @@ local function nextPrice(item: Upgrade)
 end
 
 local curves: {[string]: {prefix: {number}, prices: {number}}} = {}
-for id, item in Pricing.items do
+for id, item in curvesConfig do
 	local prefix, prices = {0}, {}
 	assert(item.growth > 1 and item.base > 0 and item.growth < 9)
 	local nextCost = nextPrice(item)
@@ -104,7 +113,7 @@ function Pricing.cost(id: string, level: number, count: number): Value
 		level += 1
 	end
 	if level < stop then
-		local item = Pricing.items[id]
+		local item = curvesConfig[id]
 		total = A.add(total, A.sub(boundary(item, stop), boundary(item, level)))
 	end
 	return total
@@ -118,9 +127,15 @@ function Pricing.affords(balance: Value, debit: Value, cost: Value): boolean
 		and A.compare(A.add(debit, cost), balance) <= 0)
 end
 
+-- Keep binary search monotone, then refuse any final charge too small
+-- even for the pending debit. Never authorize a transaction without a trace.
+function Pricing.payable(balance:Value,debit:Value,cost:Value):boolean
+	return Pricing.affords(balance,debit,cost) and (debit==0 or A.compare(A.add(debit,cost),debit)>0)
+end
+
 function Pricing.maximum(id: string, level: number, balance: Value, debit: Value): (number, Value)
 	assert(Pricing.validLevel(id, level))
-	local room = (Pricing.items[id].limit or Pricing.LIMIT) - level
+	local room = (curvesConfig[id].limit or Pricing.LIMIT) - level
 	local low, high = 0, math.min(1, room)
 	local best: Value = 0
 	while high > low do
@@ -142,7 +157,7 @@ function Pricing.maximum(id: string, level: number, balance: Value, debit: Value
 end
 
 function Pricing.quote(id: string, level: number, stage: number, mode: string, balance: Value, debit: Value)
-	local item = Pricing.items[id]
+	local item = curvesConfig[id]
 	assert(Pricing.validLevel(id, level) and Pricing.validMode(mode))
 	local unlocked = stage >= item.requires
 	local room = (item.limit or Pricing.LIMIT) - level
@@ -157,7 +172,7 @@ function Pricing.quote(id: string, level: number, stage: number, mode: string, b
 	return {
 		count = count, cost = cost, level = level + count, bonus = count * item.bonus,
 		unlocked = unlocked, limited = room == 0 or (fixed[mode] or 0) > room,
-		enabled = count > 0 and Pricing.affords(balance, debit, cost),
+		enabled = count > 0 and Pricing.payable(balance, debit, cost),
 	}
 end
 
@@ -200,11 +215,12 @@ end
 
 function Pricing.validSnapshot(state: any): boolean
 	if type(state) ~= "table" or type(state.levels) ~= "table" then return false end
-	if not Rules.valid(state.level,state.installed) then return false end
-	for _, key in {"energy","matter","debit","matterDebit"} do
+	if not Rules.valid(state.level,state.installed) or not I.valid(state.level,state.installed,state.slots,state.ranks) then return false end
+	if type(state.rate)~="number" or not A.valid(state.rate) or type(state.pulse)~="number" or not A.valid(state.pulse) then return false end
+	for _, key in {"energy","matter","debit","matterDebit","awarded","direct"} do
 		if not A.isWhole(state[key]) then return false end
 	end
-	for _, key in {"direct","awarded","threshold","charge","price","rate","pulse","autoRate"} do
+	for _, key in {"threshold","charge","price","autoRate"} do
 		if type(state[key]) ~= "number" or not A.isWhole(state[key]) then return false end
 	end
 	if state.charge >= state.threshold or state.pulse == 0 or state.price == 0 then return false end

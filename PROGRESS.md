@@ -1,9 +1,9 @@
-# Fase 2 · bloque 3 en validación
+# Fase 3 · bloque 1 en validación
 
-El usuario aprobó la fase 1 y los bloques 1 y 2 de fase 2. Se conservan las comprobaciones técnicas pendientes en [TESTING.md](TESTING.md).
+El usuario probó y aprobó en general el prompt 8 (fase 2, bloque 3). Reserva sus propuestas personales para la revisión creativa de fase 11. Las comprobaciones técnicas específicas sin evidencia siguen pendientes en [TESTING.md](TESTING.md).
 
-Implementados el banco del módulo derecho, la primera receta, el extractor con reloj independiente, el Portal experimental y la orientación posterior a la guía. Se mantienen las dos ramas, los cuatro modos de compra y los controles nativos. Sesión v2 compatible con v1, sin persistencia.
+Tras el Portal experimental, el taller permite instalar tres máquinas en bases seleccionables y mejorar las cuatro fabricables. Se integraron conductos, objetivos, inspección, sinergias y sesión v3 compatible con v1 y v2. No hay guardado ni producción desconectado.
 
-Pasaron pruebas de lógica, simulaciones, análisis de módulos puros, compilación y build de `build/Portal.rbxlx`. Quedan pendientes en Studio las comprobaciones físicas, visuales, sonoras, de red y multidispositivo. Las etapas 4–10 siguen pendientes.
+Pasaron los 13 archivos de pruebas, siete simulaciones con cinco cortes, análisis de módulos puros, compilación y build Rojo de `build/Portal.rbxlx`. Los tiempos activos para completar la instalación van de 5 min 39 s a 9 min 45 s. Pendientes interacción real, presentación, sonido, controles, rendimiento y multijugador.
 
-**Siguiente paso** — Cronometrar la ruta real de fabricación y evolución en Play. Tras aprobación, contrastar los tiempos y la claridad del recorrido con las simulaciones antes de ampliar contenido.
+**Siguiente paso** — Validar las bases y los tiempos en Play. Tras aprobación, contrastar las rutas antes de diseñar trabajadores. La fase 3 sigue parcial.

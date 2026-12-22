@@ -8,6 +8,8 @@ local Pricing = require(rules:WaitForChild("Pricing"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Hud = require(script.Parent:WaitForChild("Hud"))
 local Lab = require(ReplicatedStorage:WaitForChild("PortalShared"):WaitForChild("Lab"))
+local Industry = require(rules:WaitForChild("Industry"))
+local industrialUpdate,industrialStep
 local Portal = require(script.Parent:WaitForChild("Portal"))
 
 local player = Players.LocalPlayer
@@ -24,22 +26,33 @@ local render = Hud.create(player:WaitForChild("PlayerGui"), lab, Lab.reach, func
 end)
 
 -- Camera and locomotion stay under Roblox's native player scripts.
-RunService.PreRender:Connect(animate)
+industrialUpdate,industrialStep=require(script.Parent:WaitForChild("IndustryEffects"))(lab)
+local animation=RunService.PreRender:Connect(function(dt)
+	animate(dt)
+	industrialStep(dt)
+end)
+lab.Destroying:Connect(function()
+	animation:Disconnect()
+	effects:Destroy()
+end)
 
 task.spawn(Audio.start, lab)
 script.Destroying:Connect(Audio.stop)
 local previous
-remote.OnClientEvent:Connect(function(state, action)
+remote.OnClientEvent:Connect(function(state, action, id)
 	if not Pricing.validSnapshot(state) then return end
 	local extracted = previous ~= nil and A.compare(state.awarded, 0) > 0
 	if action=="Evolve" and (not previous or previous.level>=state.level) then return end
 	if action=="Craft" and (not previous or previous.installed) then return end
+	local machine=if id then Industry.items[id] else nil
+	if machine and (not previous or state.ranks[id]==previous.ranks[id]) then return end
+	industrialUpdate(state,action,id)
 	previous = state
-	render(state, action)
+	render(state, action, id)
 	showCharge(state.charge / state.threshold)
 	updatePortal(state.level, extracted, action == "Pulse",state,action)
 	local purchase = Pricing.items[action] ~= nil or action == "Craft" or action == "Evolve"
-	Audio.confirm(state.level, extracted and not purchase, if purchase then "Upgrade" else action)
+	Audio.confirm(state.level, extracted and not purchase and not machine, if machine then machine.sound elseif purchase then "Upgrade" else action)
 end)
 
 -- Retry only during startup if the server is still waiting for player presence.

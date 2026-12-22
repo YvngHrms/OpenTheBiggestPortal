@@ -80,7 +80,8 @@ Experiencia aprobada por el usuario. Las casillas pendientes conservan comprobac
 
 - [x] Probar el consumo único de materia y la producción independiente del extractor en Luau.
 - [ ] Validar en Play banco, indicaciones, montaje y funcionamiento tras reaparecer.
-- [ ] Ampliar recetas y ubicaciones cuando se autorice.
+- [x] Probar tres recetas industriales y la asignación de bases en Luau (fase 3.1).
+- [ ] Verificar la selección y montaje en Play.
 
 ### 2.7 Compras múltiples y máxima disponible · validación en Studio pendiente
 
@@ -94,9 +95,17 @@ Experiencia aprobada por el usuario. Las casillas pendientes conservan comprobac
 - [x] Comparar cuatro estrategias locales a 1,5 pulsos/s, de 5 min a 24 h. Medir esperas y amortización.
 - [ ] Medir tiempo hasta la primera compra a distintas frecuencias y revisar progresión activa frente a pasiva.
 
-## 3. Automatización
+## 3. Automatización · parcial
 
-- [ ] Validar la primera máquina con dos clientes y ampliar la automatización industrial.
+### 3.1 Expansión industrial · en validación
+
+- [x] Probar recetas, seis órdenes, bases exclusivas, sinergias y mejoras ×1/×10/×100/MAX.
+- [x] Verificar fracciones, saldos, compatibilidad de sesiones y siete rutas en Luau.
+- [ ] Verificar catálogo, inspección, montaje, objetivos, conexiones, audio y rendimiento en Studio y dispositivos.
+- [ ] Validar la primera máquina y la ampliación industrial con dos clientes.
+
+### 3.2 Trabajadores · pendiente
+
 - [ ] Asignar y retirar un trabajador y comprobar la diferencia de producción.
 
 ## 4. Mundo y dimensiones
@@ -145,6 +154,8 @@ Experiencia aprobada por el usuario. Las casillas pendientes conservan comprobac
 - [ ] Revisar precios cosméticos y comprobar que la progresión gratuita se mantiene.
 
 ## 11. Revisión creativa del desarrollador
+
+- [ ] Recoger las propuestas personales reservadas por el desarrollador tras su aprobación general del prompt 8.
 
 - [ ] Jugar sesiones extensas, registrar problemas y proponer mejoras propias.
 - [ ] Evaluar cada propuesta, priorizar cambios y comprobar las correcciones antes del lanzamiento.

@@ -115,10 +115,12 @@ function Portal.create(parent,lab)
 	local elapsed,flash,flight,arrival,opening=0,0,1,0,1
 	local activation,draw,installed=1,1,false
 	local assembly
+	local extractorRank=0
 	local function update(nextLevel,extracted,pressed,state,action)
 		installed=state.installed
+		extractorRank=state.ranks.Auxiliary or 0
 		if action=="Craft" then activation=0 end
-		if state.direct>0 then draw=0 end
+		if state.direct~=0 then draw=0 end
 		if nextLevel>level then
 			level=nextLevel
 			body:Destroy()
@@ -168,7 +170,7 @@ function Portal.create(parent,lab)
 					machine:ScaleTo(0.12+0.88*(1-(1-activation)^3))
 				end
 				draw=math.min(1,draw+dt/0.85)
-				local power=Rules.extractor.output[level]
+				local power=Rules.extractor.output[level]+math.min(1,extractorRank*0.08)
 				local wavelet=math.sin(draw*math.pi)
 				local scale=machine:GetScale()
 				local axis=cf(machine.Plinth.Position-vec(0,0.51*scale,0))

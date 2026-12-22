@@ -9,7 +9,7 @@ for i,plan in plans do
 	local first,craft,spent,direct,bought,wait,longest=0,0,0,0,0,0,0
 	for tick=1,7200 do
 		local t=tick/3
-		if E.advance(s,t) then direct+=s.direct end
+		if E.advance(s,t) then direct+=s.direct :: number end
 		if tick%2==0 and (i~=6 or s.stage==1) then assert(E.request(s,t,"Pulse")) end
 		local e,m=s.energy :: number,s.matter :: number
 		if s.stage==1 then

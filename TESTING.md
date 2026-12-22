@@ -1,4 +1,105 @@
-# Pruebas · fase 2, bloque 3
+# Pruebas · fase 3, bloque 1
+
+**Evidencia local.** Pasaron los 13 archivos Luau, el análisis estricto de reglas, Economy, Layout, Onboarding y pruebas, la compilación y el build. El XML contiene las cuatro reglas compartidas idénticas a los originales en ambos lados, Factory, IndustryPanel, IndustryEffects, un RemoteEvent y seis AudioPlayer. No se abrió Studio.
+
+- `tests/industry.luau` cubre bloqueo, los seis órdenes, recursos exactos y falta de cada uno, duplicados, espacios ocupados e incompatibles, argumentos adicionales, aislamiento, mejoras en las dos monedas y cuatro modos, pagos gigantes, límites, tasas combinadas y parciales, migración v2 y recuperación v3. La suite anterior cubre v1. Se rechazan ubicaciones duplicadas, máquinas desconocidas, niveles y fracciones inválidos.
+- En la primera ejecución la prueba de guía comparaba tablas clonadas por identidad y la prueba extrema dejó ciclos sin liquidar. Se comparan ahora todas las claves y valores. La liquidación agrupa periodos completos que conservan las fracciones. A niveles máximos se comparó una hora acumulada con 3 600 pasos. Remanentes exactos, diferencia relativa de saldos inferior a 10⁻¹⁰. Sin tolerancia para compras.
+- Pruebas adicionales de consola con servicios y objetos simulados. El manejador rechazó parcela ajena, muerte, distancia, argumentos alterados y solicitudes consecutivas. Aceptó mejoras en máquina y banco, y limpió sesión, parcela y temporizador al salir. El panel simuló fondos insuficientes, idiomas, selección C, inspección, ×10 y bloqueo de espacio ocupado.
+- El recuento instrumental de constructores con objetos simulados dio 54 instancias de ampliación, 36 del generador, 26 de refinería y 53 de estabilizador, **169** al completar, sin GUI local ni prompts locales. En la CLI, 10 000 pasos de producción a niveles técnicos máximos tardaron unos 18 ms. Medianas de 87 ms para 200 cálculos MAX y 98 ms para 200 transacciones MAX de potencia. No son mediciones de cliente móvil, renderizado o red.
+
+Desde la raíz, con las CLI disponibles en PATH, se pueden repetir las pruebas mantenidas.
+
+```powershell
+$cases = Get-ChildItem -LiteralPath tests -Filter '*.luau'
+luau $cases.FullName
+luau-analyze src/server/Rules src/server/Economy.luau src/client/Onboarding.luau src/client/Layout.luau tests
+luau-compile --null src tests
+rojo build -o build/Portal.rbxlx
+```
+
+## Siete rutas desde cero
+
+`tests/industrial_sim.luau` aplica Economy cada tercio de segundo. Un pulso cada dos pasos salvo si se compra en ese paso o ya se juega pasivamente. Omite las distancias, lectura de menús, red y espera de cierre de la guía. Se compra Distorsión, extractor y Portal experimental en cuanto se pueden pagar, antes de otras inversiones. Las compras son ×1. Cada ruta espera al siguiente elemento de su propia secuencia, incluso si hay alternativas asequibles.
+
+P = potencia, O = producción inicial, X = extractor, G = generador avanzado, R = refinería, S = estabilizador. Tras la inversión inicial se construyen las tres máquinas en el orden indicado, y después se repite el ciclo de mejoras.
+
+| Ruta | Inversión inicial | Montaje | Ciclo |
+|---|---|---|---|
+| 1 Manual | PPPOPP | SGR | PPSXGR |
+| 2 Automática | OOOPOO | GSR | OGGSXR |
+| 3 Materia | POPO | RGS | RXRGPS |
+| 4 Equilibrada | POPOPO | GRS | POXGRS |
+| 5 Ahorro | Ninguna | GRS | Acumular |
+| 6 Pasiva desde Distorsión | Ninguna | GRS | OGXRS |
+| 7 Pasiva desde generador avanzado | POPO | GRS | GOGXRS |
+
+### Hitos y amortización en segundos
+
+X y Portal son tiempos desde aparición. El último de G, R y S marca la instalación completa. Pausa mide el mayor intervalo antes de completar sin **ninguna** compra asequible, no la espera por la siguiente inversión elegida. Retorno G/R/S estima segundos para recuperar los costes con la ganancia marginal observada a igual actividad (pasiva en la transición de la ruta 7). Si ambas producciones crecen se usa el mayor plazo de las dos monedas. R solo recupera directamente su materia, no sus 2 500 de energía. Las últimas cuatro columnas miden la primera mejora de cada máquina en su moneda de pago. Son plazos a tasa constante, sin nuevas inversiones. El extractor original mantiene su retorno inicial de 300 s si se mantiene la tasa de Distorsión.
+
+| Ruta | X | Portal | G | R | S | Pausa | Ret. G | Ret. R | Ret. S | Mej. X | Mej. G | Mej. R | Mej. S |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 45.7 | 143.0 | 297.0 | 339.0 | 260.0 | 6.7 | 80.0 | 56.3 | 606.1 | 266.7 | 46.2 | 181.4 | 370.4 |
+| 2 | 61.0 | 202.0 | 237.0 | 410.3 | 360.0 | 6.7 | 100.0 | 66.7 | 500.0 | 266.7 | 48.0 | 207.5 | 392.2 |
+| 3 | 49.7 | 189.0 | 287.0 | 251.7 | 412.0 | 6.7 | 100.0 | 124.1 | 500.0 | 250.0 | 48.0 | 277.8 | 416.7 |
+| 4 | 47.7 | 161.7 | 192.3 | 233.0 | 346.3 | 8.7 | 100.0 | 75.0 | 454.5 | 266.7 | 48.0 | 207.6 | 377.4 |
+| 5 | 79.7 | 329.7 | 378.3 | 428.3 | 585.0 | 6.7 | 100.0 | 100.0 | 625.0 | — | — | — | — |
+| 6 | 297.0 | 922.0 | 1056.0 | 1181.0 | 1431.0 | 19.7 | 100.0 | 150.0 | 1000.0 | 266.7 | 48.0 | 389.6 | 769.2 |
+| 7 | 49.7 | 189.0 | 223.7 | 295.7 | 522.7 | 6.7 | 100.0 | 138.5 | 909.1 | 266.7 | 48.0 | 317.5 | 606.1 |
+
+### Producción y gasto
+
+Niveles en orden P/O/X/G/R/S. Guion indica ausencia. Energía y materia son totales generados/gastados desde cero. El saldo es la diferencia. Pulso/auto expresa energía por acción y energía por segundo. Materia/s es la tasa media teórica de cierre según la actividad vigente. Pausa se acumula hasta cada corte.
+
+| Ruta | Min | Niveles | Energía | Materia | Pulso/auto | Materia/s | Pausa s |
+|---|---:|---|---:|---:|---:|---:|---:|
+| 1 | 5 | 5/1/0/0/-/0 | 8474/8267 | 928/760 | 22.50/26.25 | 6.40 | 6.7 |
+| 1 | 10 | 11/1/3/3/3/3 | 33910/32629 | 5315/2209 | 42.00/50.40 | 22.21 | 6.7 |
+| 1 | 15 | 13/1/4/4/4/4 | 69532/65497 | 12316/3306 | 49.30/59.45 | 27.63 | 6.7 |
+| 1 | 30 | 15/1/5/5/5/5 | 198465/148321 | 39540/5152 | 57.00/69.00 | 33.70 | 6.7 |
+| 1 | 60 | 17/1/6/6/6/6 | 498079/362299 | 106299/8261 | 65.10/79.05 | 40.47 | 6.7 |
+| 2 | 5 | 1/5/0/0/-/- | 6218/3599 | 687/410 | 10.00/25.00 | 4.40 | 6.7 |
+| 2 | 10 | 1/8/2/5/2/2 | 24984/23399 | 3664/1557 | 13.50/71.55 | 16.97 | 6.7 |
+| 2 | 15 | 1/9/4/8/4/4 | 57052/55371 | 9923/3306 | 14.50/100.05 | 25.42 | 6.7 |
+| 2 | 30 | 1/11/5/11/5/5 | 180027/170909 | 36223/5152 | 15.00/129.00 | 33.10 | 6.7 |
+| 2 | 60 | 1/12/6/13/6/6 | 474696/402370 | 103042/8261 | 15.50/150.35 | 39.82 | 6.7 |
+| 3 | 5 | 2/2/0/0/0/- | 5812/5275 | 733/590 | 12.00/22.00 | 6.60 | 6.7 |
+| 3 | 10 | 4/2/2/2/5/2 | 22825/14109 | 4023/3981 | 21.60/43.20 | 16.72 | 6.7 |
+| 3 | 15 | 5/2/3/3/6/3 | 47758/18286 | 9769/6329 | 25.20/51.80 | 20.92 | 6.7 |
+| 3 | 30 | 6/2/5/4/9/4 | 137144/25484 | 32818/27523 | 29.00/60.90 | 28.42 | 6.7 |
+| 3 | 60 | 7/2/6/5/11/5 | 346182/37895 | 91692/76531 | 33.00/70.50 | 35.36 | 6.7 |
+| 4 | 5 | 3/3/0/0/0/- | 8501/5543 | 1087/590 | 14.00/23.00 | 7.20 | 8.7 |
+| 4 | 10 | 8/8/5/4/4/4 | 34621/32880 | 6197/3899 | 34.80/69.60 | 25.80 | 8.7 |
+| 4 | 15 | 10/9/6/6/6/6 | 76796/74227 | 15784/8261 | 43.40/91.45 | 36.24 | 8.7 |
+| 4 | 30 | 12/12/9/9/9/8 | 239127/238057 | 56297/37177 | 52.80/127.05 | 54.78 | 8.7 |
+| 4 | 60 | 14/14/11/10/10/10 | 639761/636838 | 165143/74184 | 63.00/147.00 | 66.88 | 8.7 |
+| 5 | 5 | 0/0/0/-/-/- | 2366/20 | 280/60 | 4.00/2.00 | 1.00 | 6.7 |
+| 5 | 10 | 0/0/0/0/0/0 | 10629/10020 | 1532/940 | 10.00/25.00 | 6.60 | 6.7 |
+| 5 | 15 | 0/0/0/0/0/0 | 22629/10020 | 3512/940 | 10.00/25.00 | 6.60 | 6.7 |
+| 5 | 30 | 0/0/0/0/0/0 | 58629/10020 | 9452/940 | 10.00/25.00 | 6.60 | 6.7 |
+| 5 | 60 | 0/0/0/0/0/0 | 130629/10020 | 21332/940 | 10.00/25.00 | 6.60 | 6.7 |
+| 6 | 5 | 0/0/0/-/-/- | 606/20 | 60/60 | 4.00/2.00 | 0.40 | 19.7 |
+| 6 | 10 | 0/0/0/-/-/- | 1206/20 | 180/60 | 4.00/2.00 | 0.40 | 19.7 |
+| 6 | 15 | 0/0/0/-/-/- | 1806/20 | 300/60 | 4.00/2.00 | 0.40 | 19.7 |
+| 6 | 30 | 0/5/5/5/5/4 | 29251/27416 | 5794/5152 | 11.60/72.50 | 17.30 | 19.7 |
+| 6 | 60 | 0/9/9/9/9/8 | 212787/176595 | 54689/37177 | 13.20/122.10 | 34.58 | 19.7 |
+| 7 | 5 | 2/2/0/0/0/- | 5370/5275 | 613/590 | 12.00/22.00 | 3.90 | 6.7 |
+| 7 | 10 | 2/3/1/3/1/1 | 13231/13046 | 2010/1170 | 15.60/49.40 | 8.86 | 6.7 |
+| 7 | 15 | 2/6/3/7/3/3 | 33770/32666 | 6050/2209 | 16.80/85.40 | 17.17 | 6.7 |
+| 7 | 30 | 2/7/5/10/5/5 | 126441/102399 | 26054/5152 | 18.00/115.50 | 25.90 | 6.7 |
+| 7 | 60 | 2/8/6/12/6/6 | 360311/239978 | 79798/8261 | 18.60/136.40 | 32.00 | 6.7 |
+
+La ruta manual termina antes la instalación. La equilibrada lidera en generación acumulada a la hora. La automática alcanza la mayor tasa energética pasiva. Elegir siempre la misma secuencia puede dejar recursos sin invertir. El primer montaje equilibrado se adelanta a los cuatro minutos. Se mantienen los valores para medir primero tiempos reales de recorrido y decisión.
+
+## Comprobar en Studio
+
+1. Reabrir `build/Portal.rbxlx`, F5, recorrer la guía y las tres etapas. Verificar que la expansión izquierda y las mejoras industriales solo aparecen con el Portal experimental.
+2. En el banco derecho, usar F, X de mando o el aviso táctil. Seleccionar una máquina, cambiar de base sin pagar y confirmar. Comparar señal A/B/C, descuento único, activación y sentido de los conductos. Repetir en otro orden en una sesión nueva.
+3. Inspeccionar físicamente las cuatro máquinas y probar los modos, también desde el banco. Alejarse, morir y reaparecer. Verificar cierre, continuidad, rechazo sin efectos, confirmación y sonido únicos por lote, volumen, hitos y retirada de flechas.
+4. Sin niveles adicionales, las cuatro máquinas al nivel 0 deben dar 10 por pulso y 25/s. En 10 s sin pulsos y con remanentes iniciales a cero, esperar 250 de energía y 43 de materia con media unidad pendiente. Verificar en ventanas de ciclos completos.
+5. Con dos clientes comprobar aislamiento, salida y reutilización de parcela. Revisar ES/EN, navegación con mando, escalado táctil y tablet, colisiones, cámara, claridad de flujos, FPS e instancias reales en dispositivos. Cronometrar los hitos.
+
+## Historial de fase 2 · bloque 3 · aprobación general del usuario
 
 **Local** — Pasaron `luau tests/crafting.luau tests/experiment.luau` y los nueve archivos del bloque 2. Los 24 cortes anteriores de progresión conservaron sus resultados. Análisis estricto de módulos puros y pruebas, compilación de src y tests y build Rojo correctos. En el XML se verificaron las dos copias de Amount, Pricing y Progression contra los originales, un RemoteEvent y seis AudioPlayer.
 

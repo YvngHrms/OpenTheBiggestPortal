@@ -11,7 +11,11 @@ local function confirm(action: string)
 	local state = table.freeze(Economy.snapshot(session))
 	local goal = assert(Guide.update(guide, table.freeze(Pricing.progress(state)), action))
 	for k, value in Economy.snapshot(session) :: any do
-		if k ~= "levels" then assert((state :: any)[k] == value) end
+		local before=(state :: any)[k]
+		if type(value)=="table" then
+			for key,v in value do assert(before[key]==v) end
+			for key,v in before do assert(value[key]==v) end
+		else assert(before==value) end
 	end
 	return goal
 end
