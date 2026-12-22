@@ -3,6 +3,9 @@ local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 local Audio = {}
 local mix = {
+	Prime = {source="Pulse",volume=0.25,region=NumberRange.new(0,0.18)},
+	Draw = {source="Generator",volume=0.14,loop=true},
+	Absorb = {source="Extract",volume=0.44,region=NumberRange.new(0.13,0.91)},
 	Music = {volume = 0.20, loop = true},
 	Portal = {volume = 0.15, loop = true, anchor = "Seal", range = 32},
 	Generator = {volume = 0.12, loop = true, anchor = "AutoCore", range = 22},
@@ -42,6 +45,21 @@ function Audio.play(name)
 	player:Play()
 end
 
+function Audio.scan(phase,speed)
+	for _,name in {"Prime","Draw"} do
+		if players[name] then players[name]:Stop() end
+		started[name]=nil
+	end
+	if phase=="Cancel" then return end
+	for _,name in {"Prime","Draw","Absorb"} do
+		if players[name] then players[name].PlaybackSpeed=speed end
+	end
+	if phase=="Scan" then
+		Audio.play("Prime")
+		Audio.play("Draw")
+	elseif phase=="Harvest" then Audio.play("Absorb") end
+end
+
 function Audio.stop()
 	if characterConnection then characterConnection:Disconnect() end
 	for _, player in players do player:Stop() end
@@ -79,8 +97,13 @@ function Audio.start(lab)
 	characterConnection = owner.CharacterAdded:Connect(attach)
 	if owner.Character then task.spawn(attach, owner.Character) end
 	for name, config in mix do
-		local player = bank:FindFirstChild(name)
+		local player = bank:FindFirstChild(config.source or name)
 		if not player or not player:IsA("AudioPlayer") or player.Asset == "" then continue end
+		if config.source then
+			player=player:Clone()
+			player.Name=name
+			player.Parent=output
+		end
 		player.Looping = config.loop == true
 		if config.region then player.PlaybackRegion = config.region end
 		if config.anchor then

@@ -215,6 +215,8 @@ end
 
 function Pricing.validSnapshot(state: any): boolean
 	if type(state) ~= "table" or type(state.levels) ~= "table" then return false end
+	if type(state.portable)~="boolean" or type(state.discovered)~="boolean"
+		or (state.discovered and not state.portable) or (state.portable and state.level~=3) then return false end
 	if not Rules.valid(state.level,state.installed) or not I.valid(state.level,state.installed,state.slots,state.ranks) then return false end
 	if type(state.rate)~="number" or not A.valid(state.rate) or type(state.pulse)~="number" or not A.valid(state.pulse) then return false end
 	for _, key in {"energy","matter","debit","matterDebit","awarded","direct"} do

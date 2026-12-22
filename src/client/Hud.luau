@@ -12,16 +12,17 @@ local Pricing = require(rules:WaitForChild("Pricing"))
 local Rules = require(rules:WaitForChild("Progression"))
 local recipe, target = Rules.extractor, Rules.stages[3]
 local fmt = A.format
+local Signs=require(script.Parent:WaitForChild("Signs"))
 local Layout = require(script.Parent:WaitForChild("Layout"))
 
 local english = {
 	energy = "ENERGY", matter = "DIMENSIONAL MATTER", pulse = "PULSE", upgrade = "EXPAND",
 	walk = "WALK", run = "RUN",
-	welcome = {"Welcome to your lab", "Power the rift at the blue station."},
-	charge = {"Extract your first crystal", "Pulse the blue station to fill the meter."},
-	found = {"Dimensional matter discovered", "You’ll use it to build machines later."},
-	save = {"Power up your portal", "Keep pulsing to afford the upgrade."},
-	upgradeGoal = {"Upgrade for %s energy", "Use the violet terminal for stronger pulses."},
+	welcome = {"Power the rift", "Follow the arrows · Pulse"},
+	charge = {"First crystal", "Pulse to fill the bar"},
+	found = {"Dimensional matter discovered", "Build machines with crystals"},
+	save = {"Next · Distortion", "Pulse for energy"},
+	upgradeGoal = {"Upgrade for %s energy", "Expand at the portal symbol"},
 	evolved = {"Upgrade purchased · Distortion", "+%s per pulse and +%s/s automatically."},
 	automatic = {"Generator online · +%s/s", "Keep pulsing for an extra +%s each time."},
 	done = {"First experiment complete", "Your lab now produces energy on its own."}, auto = "LV. 2   •   AUTO ONLINE", price = "%s energy  ·  Auto +%s/s",
@@ -30,11 +31,11 @@ local english = {
 local spanish = {
 	energy = "ENERGÍA", matter = "MATERIA DIMENSIONAL", pulse = "PULSO", upgrade = "AMPLIAR",
 	walk = "ANDAR", run = "CORRER",
-	welcome = {"Te damos la bienvenida a tu laboratorio", "Alimenta la grieta en la estación azul."},
-	charge = {"Extrae tu primer cristal", "Usa pulsos en la estación azul para cargarla."},
-	found = {"Descubriste materia dimensional", "Más adelante servirá para construir máquinas."},
-	save = {"Potencia tu portal", "Sigue pulsando para pagar la mejora."},
-	upgradeGoal = {"Mejora por %s de energía", "Usa la terminal violeta para potenciar los pulsos."},
+	welcome = {"Activa la grieta", "Sigue las flechas y usa Pulso"},
+	charge = {"Primer cristal", "Usa Pulso para llenar la barra"},
+	found = {"Descubriste materia dimensional", "Los cristales sirven para fabricar máquinas"},
+	save = {"Siguiente · Distorsión", "Usa Pulso para reunir energía"},
+	upgradeGoal = {"Mejora por %s de energía", "Amplía en el símbolo del portal"},
 	evolved = {"Mejora comprada · Distorsión", "+%s por pulso y +%s/s en automático."},
 	automatic = {"Generador activo · +%s/s", "Cada pulso manual suma otros %s de energía."},
 	done = {"Primer experimento completado", "Tu laboratorio ya produce energía por sí solo."}, auto = "NV. 2   •   AUTO ACTIVO", price = "%s energía  ·  Auto +%s/s",
@@ -56,6 +57,7 @@ local purple = Color3.fromRGB(211, 166, 255)
 local offset = UDim2.fromOffset
 
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SurveyView = require(script.Parent:WaitForChild("SurveyView"))
 local IndustryPanel = require(script.Parent:WaitForChild("IndustryPanel"))
 local I = require(rules:WaitForChild("Industry"))
 local UpgradePanel = require(script.Parent:WaitForChild("UpgradePanel"))
@@ -215,12 +217,26 @@ function Hud.create(playerGui, lab, reach, request)
 	local audioButton, audioScale = addAudioControls(screen, top)
 	local left, right = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 	box(top, "Divider", 219, 14, 2, 54, panel)
-	local energyTitle = label(top, "Title", text.energy, 20, 10, 175, 20, cyan, 15, left)
+	local energyTitle = label(top, "Title", text.energy, 44, 10, 76, 20, cyan, 15, left)
 	local energy = label(top, "Energy", "0", 20, 30, 115, 44, white, 36, left)
-	local rate = label(top, "Rate", "", 134, 39, 67, 25, cyan, 19, right)
-	local matterTitle = label(top, "Title", text.matter, 241, 10, 222, 20, purple, 15, left)
+	local rate = label(top, "Rate", "", 136, 39, 70, 25, cyan, 19, right)
+	local matterTitle = label(top, "Title", text.matter, 265, 10, 197, 20, purple, 15, left)
 	local matter = label(top, "Matter", "0", 241, 30, 94, 44, white, 36, left)
 	local charge = label(top, "Charge", "", 337, 30, 121, 24, muted, 16, right)
+	Signs.icon(top,17,8,23)("Power",Color3.fromRGB(90,202,255))
+	Signs.icon(top,239,8,22)("Matter",purple)
+	local autoIcon=Signs.icon(top,175,9,20)
+	local known
+	local function titles(s,force)
+		local discovered=s.level>1 or A.compare(s.matter,0)>0
+		matter.Visible=discovered
+		if known~=discovered or force then
+			matterTitle.Text=if discovered then text.matter elseif text==spanish then "PRIMER CRISTAL" else "FIRST CRYSTAL"
+			known=discovered
+		end
+		rate.Visible=s.level>1
+		autoIcon(if rate.Visible then "Output" else nil,cyan)
+	end
 	local track = box(top, "Track", 338, 58, 120, 7, panel, 4)
 	local fill = box(track, "Fill", 0, 0, 0, 7, purple, 4)
 
@@ -232,6 +248,34 @@ function Hud.create(playerGui, lab, reach, request)
 	local heading = label(card, "Heading", "", 14, 5, 452, 28, cyan, 20, left)
 	local detail = label(card, "Detail", "", 14, 34, 452, 26, white, 17, left)
 	local progress = box(card, "Progress", 14, 66, 0, 5, cyan, 3)
+	local signal,symbol=Signs.beacon(lab,64)
+	local function point(part,kind,color)
+		signal.Adornee=part
+		signal.Enabled=part~=nil
+		symbol(kind,color)
+	end
+	local function meter(x,kind,color)
+		local line=box(card,kind,x,35,216,36,ink)
+		local icon=Signs.icon(line,0,1,20)
+		local value=label(line,"Requirement","",26,0,188,23,white,17,left)
+		local rail=box(line,"Rail",0,28,216,6,panel,3)
+		local bar=box(rail,"Fill",0,0,0,6,color,3)
+		local check=Signs.icon(line,194,0,19)
+		icon(kind,color)
+		return function(balance,debt,price)
+			line.Visible=price~=nil
+			if not price then return end
+			local paid=Rules.canPay(balance,debt,price)
+			check(if paid then "Check" else nil,white)
+			value.Text=fmt(balance).." / "..fmt(price)
+			bar.Size=UDim2.fromScale(Layout.requirement(if type(balance)=="number" then balance else 0,price,paid),1)
+			return paid
+		end
+	end
+	local energyGoal=meter(14,"Power",cyan)
+	local matterGoal=meter(250,"Matter",purple)
+	energyGoal()
+	matterGoal()
 	local marker = Instance.new("Highlight")
 	marker.DepthMode = Enum.HighlightDepthMode.Occluded
 	marker.FillTransparency = 0.8
@@ -309,6 +353,7 @@ function Hud.create(playerGui, lab, reach, request)
 	local function updateTitles(state)
 		pulse.ActionText = text.pulse
 		pulse.ObjectText = text.gain:format(fmt(state.pulse))
+		titles(state)
 		rate.Text = ("+%s/s"):format(fmt(state.rate))
 		if state.level == 1 then
 			upgrade.ActionText = text.upgrade
@@ -345,7 +390,9 @@ function Hud.create(playerGui, lab, reach, request)
 				local prompt=inspections[key]
 				if prompt then
 					prompt.ObjectText=def[lang][1].." · "..rank
-					prompt.ActionText=if es then "INSPECCIONAR" else "INSPECT"
+					local debt=if def.resource=="matter" then s.matterDebit else s.debit
+					local afford=Pricing.validLevel(key,rank+1) and Pricing.payable(s[def.resource],debt,Pricing.cost(key,rank,1))
+					prompt.ActionText=if afford then (if es then "MEJORAR" else "UPGRADE") else (if es then "INSPECCIONAR" else "INSPECT")
 				end
 				if key~="Auxiliary" and dock and not check then
 					local debt=if def.resource=="matter" then s.matterDebit else s.debit
@@ -370,7 +417,9 @@ function Hud.create(playerGui, lab, reach, request)
 		end
 		return nil
 	end
-	local function nextGoal()
+	local nextGoal
+	local syncSurvey,surveyEvent,surveyStep,hint=SurveyView(lab,request,function() nextGoal() end,progress)
+	nextGoal=function()
 		if not guide.hidden then return end
 		local s, es = current, text == spanish
 		local lang = if es then "es" else "en"
@@ -390,27 +439,46 @@ function Hud.create(playerGui, lab, reach, request)
 			craft.ObjectText = if s.level==3 then (if es then "Taller industrial" else "Industrial workshop") else recipe[lang][1]
 		end
 		local stage = Rules.stages[s.level]
-		local mat = if es then "materia" else "matter"
-		local stats = "+"..fmt(s.pulse)..(if es then "/pulso" else "/pulse")
-		if s.installed then stats ..= "  ·  +"..fmt(I.direct(s.level,s.ranks)).." "..mat.."/"..recipe.interval.."s" end
-		heading.Text = stage[lang].."  ·  "..stats
+		heading.Text = stage[lang]
+		detail.Visible=true
+		energyGoal()
+		matterGoal()
 		heading.TextColor3 = cyan
 		local destination
 		if s.level == target.order then
 			destination=industryGoal(s,es,lang,desk)
-			if confirmation and os.clock()<untilTime then
+			local instruction,targetSite,exploring=hint()
+			if confirmation and os.clock()<untilTime and not s.discovered and targetSite then
+				detail.Text=confirmation
+				destination=targetSite
+			elseif instruction then
+				detail.Text=instruction
+				destination=targetSite
+			elseif confirmation and os.clock()<untilTime then
 				detail.Text=confirmation
 				destination=nil
+			elseif exploring then
+				destination=nil
+			elseif not s.portable and not visited then
+				detail.Text=if es then "Taller · Extractor portátil o máquinas" else "Workshop · Portable extractor or machines"
+				destination=desk
 			end
 		elseif not s.installed then
-			local ready=Rules.canPay(s.matter,s.matterDebit,recipe.cost.matter)
+			local ready=matterGoal(s.matter,s.matterDebit,recipe.cost.matter)
 			destination=if ready then desk else lab.Pulse
-			detail.Text = (if es then "Fabrica " else "Craft ")..recipe[lang][1].."  ·  "..fmt(s.matter).."/"..fmt(recipe.cost.matter).." "..mat
+			heading.Text=stage[lang].."  ·  "..recipe[lang][1]
+			detail.Size=offset(210,26)
+			detail.Text=if ready then (if es then "Fabricar en el taller" else "Build at workshop") else (if es then "Pulso o mejoras" else "Pulse or upgrade")
 		else
-			local ready=Rules.canPay(s.matter,s.matterDebit,target.cost.matter) and Rules.canPay(s.energy,s.debit,target.cost.energy)
-			destination=if ready then lab.Upgrade else lab.Pulse
-			detail.Text=(if ready then (if es then "Evoluciona en la terminal violeta" else "Evolve at the violet terminal") else target[lang]).."  ·  "..fmt(s.energy).."/"..fmt(target.cost.energy).." "..text.energy.."  ·  "..fmt(s.matter).."/"..fmt(target.cost.matter).." "..mat
+			local e=energyGoal(s.energy,s.debit,target.cost.energy)
+			local m=matterGoal(s.matter,s.matterDebit,target.cost.matter)
+			destination=if e and m then lab.Upgrade else lab.Pulse
+			heading.Text=stage[lang].."  →  "..(if e and m then (if es then "Evolucionar" else "Evolve") else target[lang])
+			detail.Visible=false
 		end
+		if s.level==target.order then detail.Size=offset(452,26) end
+		local stationKind=if destination==lab.Pulse then "Power" elseif destination==lab.Upgrade then "Portal" elseif destination==desk then "Build" else "Upgrade"
+		point(if destination and destination.Name~="Center" then destination else nil,stationKind,if destination==lab.Pulse then cyan else purple)
 		trail.set(destination,if destination==lab.Pulse then cyan else purple,Vector3.new(0,0,3.8))
 		progress.Visible=false
 		if not card.Visible then card.Visible=true resize() end
@@ -449,6 +517,8 @@ function Hud.create(playerGui, lab, reach, request)
 		detail.Text = description
 		marker.FillColor, marker.OutlineColor = color, color
 		marker.Adornee = if goal.station then lab:FindFirstChild(goal.station) else nil
+		point(if key=="done" or key=="found" then nil else marker.Adornee,
+			if goal.station=="Upgrade" then "Portal" elseif goal.station=="AutoCore" then "Output" else "Power",color)
 		marker.Enabled = marker.Adornee ~= nil and key ~= "done" and key ~= "found"
 		badge.Visible = false
 		local destination = if key ~= "done" and goal.station ~= "AutoCore" then marker.Adornee else nil
@@ -503,6 +573,18 @@ function Hud.create(playerGui, lab, reach, request)
 	end
 
 	-- Coalesce frequent rewards without replaying purchase effects.
+	local lift=label(top,"PulseGain","",120,10,50,20,cyan,17,right)
+	lift.AnchorPoint=Vector2.new(0,0)
+	local liftTween
+	local function gain(amount)
+		if liftTween then liftTween:Cancel() end
+		lift.Text="+"..fmt(amount)
+		lift.TextColor3=white
+		lift.Position=offset(120,15)
+		lift.TextTransparency=0
+		liftTween=TweenService:Create(lift,TweenInfo.new(0.55),{Position=offset(120,2),TextTransparency=1})
+		liftTween:Play()
+	end
 	local queuedMatter = 0
 	local waiting = false
 	local rewardId = 0
@@ -523,7 +605,7 @@ function Hud.create(playerGui, lab, reach, request)
 		end)
 	end
 
-	local function render(state, action, id)
+	local function render(state, action, id, extra, reward)
 		local previous = current
 		current = state
 		if action == "Sync" and state.installed and not previous then guide.hidden=true end
@@ -537,15 +619,18 @@ function Hud.create(playerGui, lab, reach, request)
 		renderFactory(state,text==spanish,action,id)
 		if action=="Install" then
 			local lang=if text==spanish then "es" else "en"
-			confirmation=I.items[id][lang][1]..(if lang=="es" then " · Instalación en base " else " · Installed at dock ")..state.slots[id]
+			confirmation=I.items[id][lang][1]..(if lang=="es" then " · Instalación en base " else " · Installed at dock ")..state.slots[id].."  ·  "..(if id=="Refinery" then "×"..fmt(I.factor(state.ranks,id)/10).." "..text.matter else "+"..fmt(state.rate).."/s")
 			untilTime=os.clock()+2.5
 		elseif action=="Evolve" then
 			confirmation=(if text==spanish then "Marco activo · " else "Frame online · ")..target.diameter.." studs  ·  +"..fmt(state.rate).."/s"
 			untilTime=os.clock()+2.5
 		end
+		syncSurvey(state,if text==spanish then 'es' else 'en',if action=='Sync' then extra else nil)
+		if action=='Harvest' then surveyEvent(action,id,extra,reward) end
 		updateGuide(state, action)
 		nextGoal()
 		energy.Text = fmt(state.energy)
+		if action=="Pulse" and previous and A.compare(state.energy,previous.energy)>0 then gain(A.sub(state.energy,previous.energy)) end
 		if previous and A.compare(state.energy, previous.energy) > 0 then
 			energy.TextColor3 = cyan
 			TweenService:Create(energy, TweenInfo.new(0.32), {TextColor3 = white}):Play()
@@ -553,7 +638,10 @@ function Hud.create(playerGui, lab, reach, request)
 		matter.Text = fmt(state.matter)
 		charge.Text = ("%s / %s"):format(fmt(state.charge), fmt(state.threshold))
 		fill.Size = UDim2.fromScale(state.charge / state.threshold, 1)
-		if previous and (state.awarded~=0 or state.direct~=0) then
+		if action=="Harvest" and reward>0 then
+			matter.TextColor3=purple
+			TweenService:Create(matter,TweenInfo.new(0.5),{TextColor3=white}):Play()
+		elseif previous and (state.awarded~=0 or state.direct~=0) then
 			matter.TextColor3 = purple
 			TweenService:Create(matter, TweenInfo.new(0.65), {TextColor3 = white}):Play()
 			notifyMatter(A.add(state.awarded,state.direct))
@@ -569,13 +657,15 @@ function Hud.create(playerGui, lab, reach, request)
 		badge.Visible = false
 		if current then
 			updateTitles(current)
+			titles(current,true)
 			renderPanel(current, text == spanish)
 			renderFactory(current,text==spanish)
+			syncSurvey(current,if text==spanish then "es" else "en")
 			nextGoal()
 			draw()
 		end
 	end)
-	return render
+	return render,surveyEvent,surveyStep
 end
 
 return Hud

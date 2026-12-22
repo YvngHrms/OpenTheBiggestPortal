@@ -1,9 +1,7 @@
-# Fase 3 · bloque 1 en validación
+# Prompt 11 · revisión transversal en validación
 
-El usuario probó y aprobó en general el prompt 8 (fase 2, bloque 3). Reserva sus propuestas personales para la revisión creativa de fase 11. Las comprobaciones técnicas específicas sin evidencia siguen pendientes en [TESTING.md](TESTING.md).
+El desarrollador probó y aprobó en general el prompt 10. Detectó demasiada dependencia de la lectura. Se conservan las aprobaciones anteriores y todas las pruebas específicas abiertas en [TESTING.md](TESTING.md).
 
-Tras el Portal experimental, el taller permite instalar tres máquinas en bases seleccionables y mejorar las cuatro fabricables. Se integraron conductos, objetivos, inspección, sinergias y sesión v3 compatible con v1 y v2. No hay guardado ni producción desconectado.
+Se revisaron señales, objetivos, compras, taller, recompensas, montaje, portal y anomalías. Las reglas de aprendizaje visual quedan en GAME_DESIGN.md y ART_DIRECTION.md. Solo cambió la presentación del juego. Pasaron 15 archivos de pruebas, análisis estricto de lógica, compilación y build Rojo. Las tablas de simulación coinciden con el prompt 10.
 
-Pasaron los 13 archivos de pruebas, siete simulaciones con cinco cortes, análisis de módulos puros, compilación y build Rojo de `build/Portal.rbxlx`. Los tiempos activos para completar la instalación van de 5 min 39 s a 9 min 45 s. Pendientes interacción real, presentación, sonido, controles, rendimiento y multijugador.
-
-**Siguiente paso** — Validar las bases y los tiempos en Play. Tras aprobación, contrastar las rutas antes de diseñar trabajadores. La fase 3 sigue parcial.
+**Siguiente paso** — Observar a una persona nueva sin explicaciones externas y revisar dispositivos antes de aprobar el bloque. Fases 3 y 4 parciales. Trabajadores (3.2) pendientes. Las propuestas personales siguen reservadas para fase 11.

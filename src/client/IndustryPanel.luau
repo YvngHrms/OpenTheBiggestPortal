@@ -8,6 +8,9 @@ local A=require(rules:WaitForChild("Amount"))
 local I=require(rules:WaitForChild("Industry"))
 local P=require(rules:WaitForChild("Pricing"))
 local R=require(rules:WaitForChild("Progression"))
+local Layout=require(script.Parent:WaitForChild("Layout"))
+local Signs=require(script.Parent:WaitForChild("Signs"))
+local tool=require(rules:WaitForChild("Survey")).tool
 local copy={
 	es={title="Taller industrial", energy="energía", matter="materia", rank="Nv.", fixed="Base fija durante esta sesión", busy="Ocupada",
 		build="Fabricar", tune="Mejorar", locked="Bloqueada", poor="Faltan recursos", full="Sin espacio", done="Instalada", limit="Límite",
@@ -34,11 +37,7 @@ return function(screen,request,box,label,colors)
 	root.Position=UDim2.fromScale(0.5,0.5)
 	local scale=Instance.new("UIScale")
 	scale.Parent=root
-	local function fit()
-		local size=screen.AbsoluteSize
-		scale.Scale=math.clamp(math.min((size.X-16)/500,(size.Y-16)/root.Size.Y.Offset),0,1)
-	end
-	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	local wide=false
 	local function button(parent,key,x,y,w,h)
 		local b=box(parent,key,x,y,w,h,colors.panel,10,true)
 		label(b,"Caption","",6,4,w-12,h-8,colors.white,18)
@@ -59,8 +58,31 @@ return function(screen,request,box,label,colors)
 	local status=label(body,"Requirement","",2,61,476,25,colors.white,16)
 	local cost=label(body,"Cost","",2,152,476,32,colors.purple,18)
 	local buy=button(body,"Buy",0,190,480,66)
-	local tabs,choices={},{}
-	local source,inspection,id,slot,state,lang,watch
+	local portable=button(root,"Portable",226,5,200,50)
+	local hint=label(body,"PortableHint","",8,92,464,48,colors.cyan,19)
+	local state
+	local actionIcon=Signs.icon(buy,16,16,32)
+	buy.Caption.Position=UDim2.fromOffset(54,4)
+	buy.Caption.Size=UDim2.fromOffset(372,58)
+	local function resource(x)
+		local glyph=Signs.icon(body,x,156,22)
+		local line=label(body,"Amount","",x+26,152,196,32,colors.white,17)
+		return function(kind,balance,price,ok)
+			line.Visible=kind~=nil
+			if not kind then glyph(nil) return end
+			glyph(kind,if kind=="Power" then colors.cyan else colors.purple)
+			line.Text=A.format(balance).." / "..A.format(price)..(if ok then "  OK" else "")
+		end
+	end
+	local energyCost,matterCost=resource(8),resource(250)
+	local function costs(d)
+		cost.Visible=false
+		energyCost("Power",state.energy,d.energy,P.payable(state.energy,state.debit,d.energy))
+		matterCost("Matter",state.matter,d.matter,P.payable(state.matter,state.matterDebit,d.matter))
+	end
+	local toolPage=false
+	local tabs,choices,marks={},{},{}
+	local source,inspection,id,slot,lang,watch
 	local mode="1"
 	local enabled=false
 	local draw
@@ -73,17 +95,29 @@ return function(screen,request,box,label,colors)
 		if focus and focus:IsDescendantOf(root) then Gui.SelectedObject=nil end
 	end
 	close.Activated:Connect(hide)
+	portable.Activated:Connect(function()
+		if not inspection then
+			toolPage=true
+			draw()
+		end
+	end)
+	portable.NextSelectionRight=close
+	close.NextSelectionLeft=portable
 	screen.Destroying:Connect(hide)
 	for i,key in I.order do
 		local b=button(root,key,10+244*((i-1)%2),60+57*math.floor((i-1)/2),236,52)
 		tabs[i]=b
+		marks[i]=Signs.icon(b,9,15,21)
 		b.Activated:Connect(function()
 			if not inspection then
+				toolPage=false
 				id,slot,mode=key,nil,"1"
 				draw()
 			end
 		end)
-		b.NextSelectionUp=if i<=2 then close else tabs[i-2]
+		b.Caption.Position=UDim2.fromOffset(36,4)
+		b.Caption.Size=UDim2.fromOffset(193,44)
+		b.NextSelectionUp=if i<=2 then portable else tabs[i-2]
 		if i>2 then tabs[i-2].NextSelectionDown=b end
 	end
 	for i,key in P.modes do
@@ -99,8 +133,26 @@ return function(screen,request,box,label,colors)
 	buy.NextSelectionDown=close
 	buy.Activated:Connect(function()
 		if not root.Visible or not enabled then return end
-		if state.slots[id] then request("Tune",id,mode) else request("Install",id,slot) end
+		if toolPage then request("Forge")
+		elseif state.slots[id] then request("Tune",id,mode) else request("Install",id,slot) end
 	end)
+	local function fit()
+		local size=screen.AbsoluteSize
+		local ratio,landscape=Layout.surveyScale(size.X,size.Y)
+		wide=landscape and not inspection
+		local shift=if wide then 252 else 0
+		root.Size=UDim2.fromOffset(500+shift,if inspection or wide then 326 else 442)
+		scale.Scale=if inspection then math.clamp(math.min((size.X-16)/500,(size.Y-16)/326),0,1) else ratio
+		body.Position=UDim2.fromOffset(10+shift,if inspection or wide then 60 else 176)
+		close.Position=UDim2.fromOffset(434+shift,5)
+		portable.Position=UDim2.fromOffset(226+shift,5)
+		for i,b in tabs do
+			b.Position=if wide then UDim2.fromOffset(10,60+(i-1)*66) else UDim2.fromOffset(10+244*((i-1)%2),60+57*math.floor((i-1)/2))
+			b.NextSelectionUp=tabs[i-(if wide then 1 else 2)] or portable
+			b.NextSelectionDown=tabs[i+(if wide then 1 else 2)] or buy
+		end
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	local cache
 	draw=function()
 		local c,d=copy[lang],I.items[id]
@@ -109,9 +161,36 @@ return function(screen,request,box,label,colors)
 		for i,key in I.order do
 			local b=tabs[i]
 			b.Visible=not inspection
-			style(b,I.items[key][lang][1]..(if state.slots[key] then " · "..(if key=="Auxiliary" then c.done else state.slots[key]) else ""),id==key)
+			marks[i](if state.slots[key] then "Check" else "Build",if not toolPage and id==key then colors.ink else colors.white)
+			style(b,I.items[key][lang][1]..(if state.slots[key] then " · "..(if key=="Auxiliary" then c.done else state.slots[key]) else ""),not toolPage and id==key)
 		end
 		title.Text=if inspection then d[lang][1] else c.title
+		title.Size=UDim2.fromOffset(if inspection then 412 else 202,48)
+		portable.Visible=not inspection
+		hint.Visible=toolPage
+		local es=lang=="es"
+		style(portable,if es then "Extractor portátil" else "Portable extractor",toolPage)
+		portable.NextSelectionDown=tabs[2]
+		energyCost()
+		matterCost()
+		cost.Visible=true
+		if toolPage then
+			for _,b in choices do b.Visible=false end
+			close.NextSelectionDown=tabs[2]
+			tabs[3].NextSelectionDown=if wide then tabs[4] else buy
+			tabs[4].NextSelectionDown=buy
+			buy.NextSelectionUp=tabs[4]
+			desc.Text=tool[lang]
+			benefit.Text=if es then "Extrae energía y materia en la cuenca" else "Gather energy and matter in the basin"
+			status.Text=R.stages[tool.requires][lang].." · "..(if es then "Toda la sesión" else "For this session")
+			hint.Text=if es then "Equípalo desde la mochila y acércate a una anomalía." else "Equip it from your backpack and approach an anomaly."
+			if state.portable then cost.Visible=false else costs(tool) end
+			enabled=not state.portable and state.level>=tool.requires and P.payable(state.energy,state.debit,tool.energy) and P.payable(state.matter,state.matterDebit,tool.matter)
+			actionIcon(if state.portable then "Check" else "Build",if enabled then colors.ink else colors.white)
+			style(buy,if state.portable then (if es then "En propiedad" else "Owned") elseif enabled then c.build else c.poor,enabled)
+			buy.AutoButtonColor=enabled
+			return
+		end
 		desc.Text=d[lang][2]
 		local unlocked=state.level>=math.max(3,d.requires)
 		local first
@@ -137,7 +216,7 @@ return function(screen,request,box,label,colors)
 			b.NextSelectionUp=if inspection then close else tabs[table.find(I.order,id)]
 		end
 		close.NextSelectionDown=if inspection then first else tabs[1]
-		for i=3,4 do tabs[i].NextSelectionDown=first or buy end
+		for i=if wide then 4 else 3,4 do tabs[i].NextSelectionDown=first or buy end
 		buy.NextSelectionUp=first or close
 		local action
 		if owned then
@@ -159,21 +238,21 @@ return function(screen,request,box,label,colors)
 			benefit.Text=effect(id,0,state,c)
 			status.Text=R.stages[d.requires][lang].." · "..c.fixed
 			enabled=unlocked and slot~=nil and P.payable(state.energy,state.debit,d.energy) and P.payable(state.matter,state.matterDebit,d.matter)
-			cost.Text=A.format(state.energy).."/"..A.format(d.energy).." "..c.energy.."   ·   "..A.format(state.matter).."/"..A.format(d.matter).." "..c.matter
+			costs(d)
 			action=if not slot then c.full elseif enabled then c.build.." · "..slot else c.poor
 		end
+		actionIcon(if not unlocked then "Lock" elseif owned then "Upgrade" else "Build",if enabled then colors.ink else colors.white)
 		style(buy,if unlocked then action else c.locked,enabled)
 		buy.AutoButtonColor=enabled
 	end
 	local function show(s,es,prompt,machine)
 		if root.Visible then return end
 		source,inspection,state,lang=prompt,machine~=nil,s,if es then "es" else "en"
+		toolPage=false
 		id,mode,slot=machine or "Generator","1",nil
 		if not machine then
 			for _,key in I.order do if not s.slots[key] then id=key break end end
 		end
-		root.Size=UDim2.fromOffset(500,if inspection then 326 else 442)
-		body.Position=UDim2.fromOffset(10,if inspection then 60 else 176)
 		fit()
 		root.Visible=true
 		source.Enabled=false
@@ -194,7 +273,7 @@ return function(screen,request,box,label,colors)
 		if s.level<3 or (inspection and not s.slots[id]) then hide() return end
 		local previous=state
 		state,lang=s,if es then "es" else "en"
-		if action=="Install" then hide() return end
+		if action=="Install" or action=="Forge" then hide() return end
 		draw()
 		if action=="Tune" and id==key then
 			status.Text="+"..(s.ranks[id]-previous.ranks[id]).." · "..I.items[id][lang][1].." · "..copy[lang].rank.." "..s.ranks[id]

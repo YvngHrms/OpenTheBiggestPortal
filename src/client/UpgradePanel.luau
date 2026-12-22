@@ -23,17 +23,7 @@ local spanish = {
 
 local Panel = {}
 
--- Small battery and rising bars built entirely with native frames.
-local function icon(row, box, manual, tint)
-	if manual then
-		box(row, "Battery", 16, 11, 14, 19, tint, 3)
-		box(row, "Contact", 20, 7, 6, 3, tint, 1)
-	else
-		for i = 1, 3 do
-			box(row, "Bar", 6 + 7*i, 30 - i*7, 5, i*7, tint, 1)
-		end
-	end
-end
+local Signs=require(script.Parent:WaitForChild("Signs"))
 
 function Panel.create(screen, upgradePrompt, request, box, label, colors)
 	local root = box(screen, "Upgrades", 0, 0, 500, 376, colors.ink, 18)
@@ -77,12 +67,18 @@ function Panel.create(screen, upgradePrompt, request, box, label, colors)
 		end
 	end
 	local recipeCard = box(root,"Blueprint",10,66,480,134,colors.panel,12)
-	local desc = label(recipeCard,"Description","",12,6,456,34,colors.white,19,left)
+	Signs.icon(recipeCard,14,9,29)("Build",colors.cyan)
+	Signs.icon(recipeCard,14,92,24)("Matter",colors.purple)
+	local desc = label(recipeCard,"Description","",54,6,410,34,colors.white,19,left)
 	local requires = label(recipeCard,"Requirement","",12,46,456,32,colors.muted,17,left)
-	local yields = label(recipeCard,"Yield","",12,86,456,36,colors.purple,20,left)
+	local yields = label(recipeCard,"Yield","",54,86,410,36,colors.purple,20,left)
 	local unique = box(root,"Unique",10,376,480,80,colors.panel,12,true)
-	local intent = label(unique,"Action","",8,5,464,34,colors.white,20)
-	local cost = label(unique,"Cost","",8,41,464,31,colors.white,17)
+	local actionIcon=Signs.icon(unique,12,10,24)
+	local intent = label(unique,"Action","",42,5,424,34,colors.white,20)
+	local coinE=Signs.icon(unique,18,46,22)
+	local coinM=Signs.icon(unique,250,46,22)
+	local energyCost=label(unique,"Energy","",44,41,188,31,colors.white,17)
+	local cost = label(unique,"Cost","",276,41,194,31,colors.white,17)
 	local available = false
 	unique.Activated:Connect(function()
 		if not root.Visible or not available then return end
@@ -107,14 +103,15 @@ function Panel.create(screen, upgradePrompt, request, box, label, colors)
 		local manual = item.category == "manual"
 		local tint = if manual then colors.cyan else colors.purple
 		local row = box(list, id, 10, 140+(item.order-1)*116, 480, 108, colors.panel, 12)
-		icon(row, box, manual, tint)
+		Signs.icon(row,10,8,23)(if manual then "Power" else "Output",tint)
 		local name = label(row, "Name", "", 40, 6, 254, 28, colors.white, 19, left)
 		local info = label(row, "Effect", "", 12, 38, 282, 27, colors.muted, 17, left)
 		local value = label(row, "Value", "", 12, 68, 282, 31, tint, 20, left)
 		local button = box(row, "Buy", 302, 8, 170, 92, colors.ink, 12, true)
 		buys[item.order] = button
 		local caption = label(button, "State", "", 4, 8, 162, 34, colors.white, 18)
-		local price = label(button, "Price", "", 4, 46, 162, 34, tint, 17)
+		local coin=Signs.icon(button,10,53,20)
+		local price = label(button, "Price", "", 32, 46, 130, 34, tint, 17)
 		local enabled = false
 		local quote, lastMode, lastLevel, lastStage, lastBalance, lastDebit
 		button.Activated:Connect(function()
@@ -139,6 +136,7 @@ function Panel.create(screen, upgradePrompt, request, box, label, colors)
 				elseif enabled then copy.buy .. " +" .. A.format(quote.count, true) else copy.poor
 			price.Text = if quote.count > 0 then A.format(quote.cost) .. " " .. copy.unit
 				elseif mode == "MAX" then "+0  ·  0 " .. copy.unit else "—"
+			coin("Power",if enabled then colors.ink else colors.cyan)
 			button.AutoButtonColor = enabled
 			caption.TextColor3 = if enabled then colors.ink else colors.white
 			price.TextColor3 = if enabled then colors.ink else tint
@@ -192,10 +190,17 @@ function Panel.create(screen, upgradePrompt, request, box, label, colors)
 		unique.NextSelectionUp = if crafting then close else buys[2]
 		unique.NextSelectionDown = close
 		close.NextSelectionDown = if crafting then unique else selectors[4]
+		actionIcon(if owned then "Check" elseif not unlocked then "Lock" elseif crafting then "Build" else "Portal",if available then colors.ink else colors.white)
 		unique.AutoButtonColor = available
 		unique.BackgroundColor3 = if available then colors.purple else colors.panel
 		intent.TextColor3 = if available then colors.ink else colors.white
 		cost.TextColor3 = if available then colors.ink else colors.muted
+		energyCost.TextColor3=cost.TextColor3
+		energyCost.Visible=not crafting
+		coinE(if not crafting then "Power" else nil,if available then colors.ink else colors.cyan)
+		coinM(if not crafting then "Matter" else nil,if available then colors.ink else colors.purple)
+		cost.Position=UDim2.fromOffset(if crafting then 8 else 276,41)
+		cost.Size=UDim2.fromOffset(if crafting then 464 else 194,31)
 		local amounts = A.format(state.matter) .. "/" .. A.format(price.matter) .. " " .. mat
 		if crafting then
 			title.Text = recipe[lang][1]
@@ -209,8 +214,9 @@ function Panel.create(screen, upgradePrompt, request, box, label, colors)
 			return
 		end
 		intent.Text = if not unlocked then (if es then "Requiere " else "Requires ") .. recipe[lang][1]
-			else (if available then (if es then "Evolucionar · " else "Evolve · ") else "") .. target[lang]
-		cost.Text = A.format(state.energy).."/"..A.format(price.energy).." "..copy.unit.."   ·   "..amounts
+			else (if available then (if es then "Evolucionar · " else "Evolve · ") else (if es then "Reúne recursos · " else "Gather resources · ")) .. target[lang]
+		energyCost.Text=A.format(state.energy).."/"..A.format(price.energy).." "..copy.unit
+		cost.Text=amounts
 		balance.Text = A.format(state.energy) .. " " .. copy.unit
 		for i, key in Pricing.modes do
 			local tab = selectors[i]

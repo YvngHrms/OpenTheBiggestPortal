@@ -11,10 +11,18 @@ local function attach(m)
 end
 
 return function(lab)
-	local machines,boost={},{}
+	local machines,boost,building={},{},{}
+	local function assemble(data,dt)
+		data.phase=math.min(1,data.phase+dt/0.85)
+		for piece,delay in data.parts do
+			if piece.Parent then piece.LocalTransparencyModifier=1-math.clamp((data.phase-delay)*3,0,1) end
+		end
+		if data.phase==1 then data.parts=nil end
+	end
 	local ranks={}
 	local elapsed=0
 	local function update(state,action,id)
+		if action=="Install" and id and not ranks[id] then building[id]=true end
 		ranks=state.ranks
 		if id and (action=="Install" or action=="Tune") then boost[id]=1 end
 	end
@@ -29,13 +37,24 @@ return function(lab)
 				data=attach(m)
 				machines[id]=data
 			end
+			if building[id] then
+				building[id]=nil
+				data.parts,data.phase={},0
+				for _,piece in data.m:GetDescendants() do
+					if piece:IsA("BasePart") then
+						local conduit=piece.Name=="Conduit" or piece.Name=="Flow"
+						data.parts[piece]=if conduit then 0.65 else math.clamp((piece.Position.Y-data.origin.Position.Y)*0.09,0,0.6)
+					end
+				end
+			end
+			if data.parts then assemble(data,dt) end
 			local m,p=data.m,data.origin
 			local flash=boost[id] or 0
 			boost[id]=math.max(0,flash-dt*0.84)
 			local cam=workspace.CurrentCamera
-			if not cam or (cam.CFrame.Position-p.Position).Magnitude>100 then continue end
+			if (not cam or (cam.CFrame.Position-p.Position).Magnitude>100) and not data.flashing then continue end
 			local t=elapsed*(1+0.03*math.min(rank,10))
-			if data.lamp then data.lamp.Brightness=0.65+flash*6 end
+			if data.lamp then data.lamp.Brightness=0.65+math.min(rank,10)*0.06+flash*4 end
 			m.Bus.Transparency=0.21+math.sin(5*t)*0.17
 			if flash>0 or data.flashing then
 				local wave=math.sin(math.pi*flash)

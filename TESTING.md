@@ -1,4 +1,100 @@
-# Pruebas · fase 3, bloque 1
+# Prompt 11 · aprendizaje visual · pendiente de validación humana
+
+## Evidencia local
+
+- Pasaron los 15 archivos de pruebas Luau. Se conservaron las 95 filas de resultados tabulares anteriores, incluidas las seis rutas ambientales. Regresión de economía inicial, tutorial, compras múltiples, fabricación, automatización, sesiones v1–v4, extracción, entradas inválidas y aislamiento.
+- Análisis estricto de Rules, Economy, Harvest, Onboarding, Layout y tests. Compilación completa de src y tests. Rojo generó `build/Portal.rbxlx`. Se cotejaron los scripts cliente y ambas copias de las cinco reglas con sus fuentes XML, filtrando por clase para distinguir el módulo Portal del audio homónimo. Siguen un RemoteEvent y seis AudioPlayer.
+- [layout.luau](tests/layout.luau) comprueba ocho resoluciones, dos requisitos independientes, regeneración y límites de las tarjetas. Con 568×320 y 58 px de margen superior simulado, el taller pasa de 500×442 a 752×326 unidades en dos columnas. El selector portátil pasa de 28 a 37 px de alto. En 320×568 sigue en unos 30 px.
+- Dobles temporales de Luau ejercitaron el HUD antes y después de descubrir materia, ambos costes de evolución (249 y 250 de materia con energía suficiente), compra del auxiliar, taller ES/EN, titularidad, cancelación, cierre y limpieza del aviso ambiental, fin del montaje lejos de cámara, Sync sin repetir montaje, dos parcelas y recuperación tras muerte.
+- En el mismo montaje simulado de dos HUD, uno inicial y otro en Distorsión, se contaron 135 → 247 instancias incluyendo soportes de prueba y excluyendo paneles externos. Entorno local 121 → 128 al crearse y 131 con el primer símbolo. Herramienta 47 → 47. Por construcción, el portal añade 3 trazos de transferencia y 12 segmentos de onda reutilizados. Sin mediciones reales de FPS, memoria o renderizado.
+
+## Prueba principal en Play
+
+1. Abrir la partida desde cero y entregar el control a alguien que desconozca el juego. No explicar las teclas ni señalar estaciones. Anotar dónde duda, si pide ayuda y qué intenta hacer.
+2. Observar si encuentra Pulso, identifica el primer cristal, amplía el portal y reconoce que sigue produciendo al dejar de pulsar. Preguntar qué puede fabricar después y dónde, sin sugerir la respuesta.
+3. En una segunda pasada comprobar objetivos y señales al gastar una de las dos monedas, el cierre y foco de paneles, lotes, selección de base, montaje, oleada de evolución y extracción. Cancelar, reaparecer, salir del radio y volver tras la regeneración. Confirmar que no quedan señales atascadas.
+4. Revisar ES/EN, móvil pequeño vertical y horizontal, tablet, teclado, mando, foco y zonas seguras. Probar sin audio y con gráficos bajos. Comprobar contraste, colisiones visuales con avisos nativos, mezcla de los seis audios, rendimiento y dos clientes. Mantener las comprobaciones anteriores pendientes.
+
+## Historial del prompt 10 · aprobación general del desarrollador
+
+**Verificación local.** Pasaron los 15 archivos de `tests` con Luau, incluido el historial anterior. Análisis estricto de Rules, Economy, Harvest, Onboarding, Layout y tests. Compilado todo src y tests con luau-compile. Rojo generó exclusivamente `build/Portal.rbxlx`. XML revisado con cinco reglas compartidas idénticas en ambas ubicaciones, un evento remoto, seis AudioPlayer, un Script y un LocalScript.
+
+- [harvest.luau](tests/harvest.luau) prueba costes exactos e insuficientes, etapa, duplicados, importes gigantes, límite, tres botines y plazos, simultaneidad, cancelación, vida, conexión, equipo, alcance, identificadores, agotamiento, salida y regeneración. Compara dos sesiones con y sin extracción para comprobar carga y producción industrial. Verifica migración v1–v3 y recuperación o rechazo de v4. Los diez centros están dentro de 50 studs, fuera de las bases y separados por más de dos radios de alcance.
+- [layout.luau](tests/layout.luau) comprueba ocho tamaños de 320×568 a 2560×1080, incluidos 568×320 y 844×390. El taller cabe con margen. En 568×320 el selector portátil queda en unos 111×28 px, pendiente de valorar al tacto.
+- Dobles locales temporales de servicios e instancias probaron dos parcelas, reaparición, limpieza, taller ES/EN, confirmación única, aviso, haz, barra, regeneración y parada del bucle sin afectar al generador. El constructor creó 47 instancias por herramienta (23 piezas, 22 uniones, un emisor de haz como Attachment y la Tool) y 121 locales para los diez puntos, incluidos un Beam y un ProximityPrompt compartidos. El audio añade hasta tres copias y tres conexiones Wire. Son recuentos de construcción, sin medir FPS, memoria ni replicación real. Se retiraron tres piezas centrales superpuestas del instrumento.
+
+## Seis rutas simuladas desde cero
+
+[survey_sim.luau](tests/survey_sim.luau) avanza a intervalos de 1/6 s. Estima la distancia entre centros con un 20 % de desvío, 12 studs/s, 2 s por compra, 8 s tras Distorsión, 1,5 s de búsqueda por hallazgo y duración configurada más 0,1 s redondeada al siguiente paso. Respeta regeneración y desplazamientos. No modela colisiones, latencia ni errores humanos.
+
+Las rutas activas pulsan a 1,5/s mientras no viajan ni tienen herramienta y alternan potencia y generación hasta 2/2. Se prioriza fabricar el auxiliar al poder pagarlo. Tras fabricar la herramienta se explora en vez de pulsar. Se elige el punto disponible más cercano. Las rutas 3 y 4 ponderan la distancia al tipo preferido por 0,32. Las mejoras industriales son individuales y cíclicas tras instalar las tres máquinas adicionales. Códigos 1 auxiliar, 2 generador, 3 refinería, 4 estabilizador.
+
+| Ruta | Estrategia | Orden de instalación | Ciclo de mejora |
+|---|---|---|---|
+| 1 | Industria con pulsos, sin herramienta | 234 | 1234 |
+| 2 | Herramienta inmediata, solo montar | 234 | — |
+| 3 | Herramienta inmediata, buscar energía | 243 | 22431 |
+| 4 | Herramienta inmediata, buscar materia | 324 | 33124 |
+| 5 | Generador antes de herramienta, explorar e invertir | 234 | 1234 |
+| 6 | Solo producción pasiva tras Distorsión, sin potencia ni generación repetibles | 234 | 1234 |
+
+Segundos desde el inicio salvo recuperación, que mide cuánto tarda el botín bruto en cubrir **ambos** costes desde la compra. No mide el coste de oportunidad.
+
+| Ruta | Portal experimental | Herramienta | Primera extracción | Instalación completa | Recuperación |
+|---|---:|---:|---:|---:|---:|
+| 1 | 225.7 | — | — | 440.3 | — |
+| 2 | 225.7 | 265.7 | 270.8 | 434.7 | 48.3 |
+| 3 | 225.7 | 265.7 | 270.8 | 524.0 | 478.0 |
+| 4 | 225.7 | 265.7 | 272.3 | 646.2 | 183.5 |
+| 5 | 225.7 | 294.3 | 299.5 | 410.8 | 31.0 |
+| 6 | 935.0 | — | — | 1446.2 | — |
+
+Acumulados al corte. F/C/I son fragmentos, cristales e inestables. E/M indica energía y materia. El total bruto incluye el entorno. Niveles en orden 1/2/3/4, guion si falta instalar. Tasas automáticas instantáneas medias, incluida la materia del portal y del auxiliar.
+
+| Ruta | Min | F/C/I | Viaje s | Entorno E/M | Bruto E/M | Gasto E/M | Niveles | E/s | M/s |
+|---|---:|---|---:|---|---|---|---|---:|---:|
+| 1 | 5 | 0/0/0 | 31 | 0/0 | 5032/561 | 2775/410 | 0/0/-/- | 22.00 | 2.60 |
+| 1 | 10 | 0/0/0 | 88 | 0/0 | 19255/3189 | 17700/2569 | 4/3/3/3 | 51.80 | 11.48 |
+| 1 | 15 | 0/0/0 | 138 | 0/0 | 45461/9201 | 39680/8261 | 6/6/6/5 | 78.00 | 19.74 |
+| 1 | 30 | 0/0/0 | 174 | 0/0 | 151848/36685 | 151126/22317 | 8/8/8/8 | 102.30 | 28.13 |
+| 1 | 60 | 0/0/0 | 198 | 0/0 | 413870/110887 | 282767/62218 | 10/10/10/9 | 122.40 | 36.60 |
+| 2 | 5 | 3/2/0 | 42 | 692/100 | 4737/562 | 3575/510 | 0/0/-/- | 22.00 | 2.60 |
+| 2 | 10 | 25/18/3 | 185 | 12701/2268 | 24253/3979 | 11075/1040 | 0/0/0/0 | 27.50 | 4.72 |
+| 2 | 15 | 48/37/5 | 322 | 25670/4909 | 45472/8037 | 11075/1040 | 0/0/0/0 | 27.50 | 4.72 |
+| 2 | 30 | 117/92/12 | 734 | 65507/12761 | 110059/20142 | 11075/1040 | 0/0/0/0 | 27.50 | 4.72 |
+| 2 | 60 | 255/202/26 | 1560 | 145181/28465 | 239233/44351 | 11075/1040 | 0/0/0/0 | 27.50 | 4.72 |
+| 3 | 5 | 4/0/0 | 49 | 796/0 | 4766/455 | 2075/410 | 0/-/-/- | 7.00 | 1.10 |
+| 3 | 10 | 37/1/0 | 215 | 12021/97 | 23845/1696 | 16785/1525 | 1/4/2/2 | 56.70 | 10.66 |
+| 3 | 15 | 69/2/0 | 387 | 36608/288 | 73729/7112 | 63626/3406 | 4/9/4/4 | 97.15 | 20.74 |
+| 3 | 30 | 174/4/0 | 926 | 131031/738 | 270380/30556 | 235522/8361 | 6/12/6/6 | 127.10 | 30.05 |
+| 3 | 60 | 391/4/0 | 2031 | 348440/738 | 735115/89635 | 587969/13597 | 7/14/7/7 | 147.20 | 36.34 |
+| 4 | 5 | 0/3/0 | 46 | 0/150 | 3970/605 | 2075/410 | 0/-/-/- | 7.00 | 1.10 |
+| 4 | 10 | 7/28/0 | 218 | 2150/2133 | 10230/3351 | 6075/690 | 0/0/0/- | 22.00 | 3.90 |
+| 4 | 15 | 12/50/0 | 379 | 5280/5565 | 25709/9672 | 18500/6429 | 3/3/6/3 | 51.80 | 12.98 |
+| 4 | 30 | 32/126/0 | 888 | 21239/20779 | 94281/39456 | 25208/27030 | 4/4/9/4 | 60.90 | 17.50 |
+| 4 | 60 | 70/280/0 | 1916 | 55076/55185 | 253237/111959 | 36811/75652 | 5/5/11/5 | 70.50 | 21.97 |
+| 5 | 5 | 1/0/0 | 37 | 294/0 | 5134/542 | 3575/510 | 0/0/-/- | 22.00 | 2.60 |
+| 5 | 10 | 22/13/1 | 170 | 12615/1831 | 29204/4768 | 27432/3999 | 5/5/4/4 | 68.15 | 15.61 |
+| 5 | 15 | 43/26/4 | 311 | 35396/5478 | 75256/14208 | 62948/13597 | 7/7/7/6 | 88.35 | 23.40 |
+| 5 | 30 | 110/76/12 | 732 | 118252/20964 | 250465/55474 | 168408/37277 | 9/9/9/8 | 110.55 | 31.81 |
+| 5 | 60 | 247/184/25 | 1560 | 303242/57280 | 664262/161226 | 482375/104524 | 11/11/11/10 | 134.75 | 41.79 |
+| 6 | 5 | 0/0/0 | 3 | 0/0 | 596/59 | 20/0 | -/-/-/- | 2.00 | 0.20 |
+| 6 | 10 | 0/0/0 | 5 | 0/0 | 1196/177 | 20/60 | 0/-/-/- | 2.00 | 0.40 |
+| 6 | 15 | 0/0/0 | 5 | 0/0 | 1796/297 | 20/60 | 0/-/-/- | 2.00 | 0.40 |
+| 6 | 30 | 0/0/0 | 10 | 0/0 | 26494/5247 | 26377/3899 | 5/5/4/4 | 65.25 | 15.06 |
+| 6 | 60 | 0/0/0 | 10 | 0/0 | 185053/48208 | 167353/37177 | 9/9/9/8 | 107.25 | 31.02 |
+
+A una hora la ruta 5 produce 3,59 veces la energía y 3,34 veces la materia de la 6. La 1 consigue 2,24 y 2,30 veces respectivamente. Son estrategias con inversiones distintas. La 3 tarda casi ocho minutos en recuperar la materia por concentrarse en fragmentos. La 2 pierde terreno a largo plazo sin mejorar máquinas. Revisar la visibilidad de los cristales y la facilidad de alternar recursos antes de cambiar precios.
+
+## Pendiente en Studio · prompt 10
+
+1. Abrir `build/Portal.rbxlx` en Play. Llegar a Portal experimental sin montar las tres máquinas extra. En el taller abrir **Extractor portátil** y comprobar saldo insuficiente, pago único de 800/100 y estado en propiedad. Alternar con mejoras industriales.
+2. Equipar desde la mochila. Revisar mano R15, orientación del emisor, tamaño, cámara y movilidad. Seguir las flechas al primer fragmento. Usar R, Y o el aviso táctil/clicable. Verificar barra, fragmentos atraídos, sonido y saldo. Tras el primer éxito no debe guiar hacia cada recurso.
+3. Recorrer los diez puntos. Probar los tres tipos y su regeneración incluso sin mirar. Salir del radio y volver. Contrastar cobros con [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md) separando la producción automática. El botín no carga el portal.
+4. Repetir la acción, alejarse, desequipar y morir durante extracciones distintas. Sin pago ni zumbido residual. Reaparecer con una herramienta gratis. Revisar mezcla con Efectos a cero, generador y música.
+5. Con dos clientes comprobar parcela ajena, independencia y salida durante extracción. Revisar controles, lectura ES/EN, táctil pequeño, mando y coste de animación en dispositivo modesto.
+
+## Historial de fase 3, bloque 1 · aprobación general del usuario
 
 **Evidencia local.** Pasaron los 13 archivos Luau, el análisis estricto de reglas, Economy, Layout, Onboarding y pruebas, la compilación y el build. El XML contiene las cuatro reglas compartidas idénticas a los originales en ambos lados, Factory, IndustryPanel, IndustryEffects, un RemoteEvent y seis AudioPlayer. No se abrió Studio.
 

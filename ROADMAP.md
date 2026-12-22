@@ -97,22 +97,35 @@ Experiencia aprobada por el usuario. Las casillas pendientes conservan comprobac
 
 ## 3. Automatización · parcial
 
-### 3.1 Expansión industrial · en validación
+### 3.1 Expansión industrial · aprobación general del usuario
 
 - [x] Probar recetas, seis órdenes, bases exclusivas, sinergias y mejoras ×1/×10/×100/MAX.
 - [x] Verificar fracciones, saldos, compatibilidad de sesiones y siete rutas en Luau.
 - [ ] Verificar catálogo, inspección, montaje, objetivos, conexiones, audio y rendimiento en Studio y dispositivos.
 - [ ] Validar la primera máquina y la ampliación industrial con dos clientes.
 
+### Revisión transversal · prompt 11 · en validación
+
+- [x] Comprobar estados de presentación, requisitos separados, distribución y regresión económica en Luau.
+- [ ] Observar a una persona nueva desde la aparición hasta el primer taller sin darle indicaciones.
+- [ ] Revisar legibilidad, foco, efectos y recorridos con dispositivos reales. Mantener la revisión creativa de fase 11 como hito independiente.
+
 ### 3.2 Trabajadores · pendiente
 
 - [ ] Asignar y retirar un trabajador y comprobar la diferencia de producción.
 
-## 4. Mundo y dimensiones
+## 4. Mundo y dimensiones · parcial
+
+### Extracción ambiental adelantada para preparar 3.2 · aprobación general del prompt 10
+
+- [x] Probar en Luau fabricación, extracción de tres tipos, cancelación, cobro único, regeneración y sesiones v1–v4.
+- [x] Simular seis rutas con desplazamientos, industria y exploración desde cero.
+- [ ] Validar en Play herramienta R15, diez puntos, guía, efectos, controles y aislamiento entre parcelas.
+
+### Mundo y acceso dimensional
 
 - [ ] Conectar la zona central multijugador y dos parcelas personales. Verificar acceso y propiedad de estaciones físicas de mejora.
 - [ ] Comprobar que la ampliación física del laboratorio de un propietario no altera la otra parcela.
-- [ ] Extraer y recoger un recurso del entorno con una herramienta. Verificar que se acredita una vez.
 - [ ] Impedir el cruce de un portal bloqueado y habilitarlo tras cumplir su requisito.
 - [ ] Probar el recorrido laboratorio → primera dimensión → laboratorio.
 - [ ] Incorporar las dimensiones 2 a 6 por separado, con acceso, extracción y regreso probados en cada entrega.

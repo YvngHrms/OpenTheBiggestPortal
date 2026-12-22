@@ -88,6 +88,17 @@ function Portal.create(parent,lab)
 	local center=cf(lab.Seal.Position)
 	local level=1
 	local body,orbit,glow=build(parent,center,1)
+	-- One reusable train of sparks and a segmented wave, never one per reward.
+	local sparks,wave={},{}
+	local transfer=1
+	for i=1,3 do
+		sparks[i]=part(parent,"Transfer",vec(0.23,0.23,0.48),center,if i==1 then ice else cyan,neon)
+		sparks[i].Transparency=1
+	end
+	for i=1,12 do
+		wave[i]=part(parent,"Ripple",vec(1,0.08,0.14),center,if i%3==0 then ice else jade,neon)
+		wave[i].Transparency=1
+	end
 	local receiver=lab.Receiver
 	local crystal=gem(parent,"Matter",center,1)
 	local trail=Instance.new("Trail")
@@ -133,6 +144,7 @@ function Portal.create(parent,lab)
 			lab.UpgradeCore.Material=neon
 			for _,blade in rotor:GetChildren() do blade.Color=motor.Color end
 		end
+		if pressed then transfer=0 end
 		if pressed or extracted then flash=1 end
 		if extracted and (level<3 or flight==1) then
 			flight=0
@@ -149,10 +161,25 @@ function Portal.create(parent,lab)
 		if opening<1 then
 			opening=math.min(1,opening+dt/0.85)
 			body:ScaleTo(0.35+0.65*(1-(1-opening)^3))
+			for i,arc in wave do
+				local radius=config.radius*(0.62+1.5*opening)
+				arc.CFrame=center*angles(0,0,i*tau/#wave+opening*0.52)*cf(0,radius,0.6)
+				arc.Size=vec(radius*0.41,0.11,0.14)
+				arc.Transparency=1-0.74*math.sin(math.pi*opening)
+			end
 			lab.Upgrade.Color=ink:Lerp(pink,math.sin(opening*math.pi))
 		end
 		local camera=workspace.CurrentCamera
 		local close=camera and (camera.CFrame.Position-center.Position).Magnitude<65
+		if transfer<1 then
+			transfer=math.min(1,transfer+dt*2.9)
+			for i,spark in sparks do
+				local t=math.clamp(transfer*1.25-(i-1)*0.125,0,1)
+				local pos=lab.PulseLens.Position:Lerp(center.Position,t)+vec(0,1.4,0.7)*math.sin(t*math.pi)
+				spark.Transparency=if close then 1-math.sin(math.pi*t) else 1
+				if t<1 then spark.CFrame=CFrame.lookAt(pos,center.Position) end
+			end
+		end
 		if close then
 			local spin=elapsed*config.spin
 			if level==3 then
@@ -196,8 +223,8 @@ function Portal.create(parent,lab)
 			end
 		end
 		glow.Brightness=1.2*level+flash*4+(1-opening)*6+0.4*math.sin(elapsed*3)
-		pulse.Brightness=0.6+flash*5
-		lab.PulseLens.Color=cyan:Lerp(ice,flash)
+		pulse.Brightness=0.85+0.38*math.sin(elapsed*3)+flash*4
+		lab.PulseLens.Color=cyan:Lerp(ice,math.max(flash,0.14+0.14*math.sin(elapsed*3)))
 		if flight<1 then
 			flight=math.min(1,flight+dt/0.92)
 			local t=flight*flight

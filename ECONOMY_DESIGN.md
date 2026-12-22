@@ -25,7 +25,7 @@ Todo trabajo manual repetitivo importante debe poder automatizarse. Al liberar t
 
 Objetivo provisional de progreso activo entre 3 y 5 veces el pasivo con instalaciones comparables. Depende de inversión y actividad. Sin detección artificial de actividad ni penalización por inactividad. La producción pasiva debe mantener utilidad avanzada. Producción desconectado futura limitada a 24 horas.
 
-## Implementado hasta fase 3, bloque 1
+## Implementado hasta el prompt 10
 
 `Economy` mantiene sesiones y producción. `Rules/Pricing` define las dos ramas, desbloqueos y precios. La sesión empieza a cero. Cada pulso genera 2, con intervalo mínimo de 0,25 s. Cada 10 de producción bruta, manual o automática, conceden 1 de materia y conservan el remanente. Gastar energía no reduce el contador. La materia se usa para la fabricación y la tercera etapa.
 
@@ -67,6 +67,20 @@ Sin equipo, su aporte es cero o su factor es uno. Sean G la producción del gene
 
 Los valores iniciales coinciden con los adoptados. Las cinco rutas activas terminan entre 339 y 585 s. La ruta pasiva desde Distorsión llega en 1 431 s. La ruta que deja de pulsar al instalar la turbina llega en 522,7 s. La ruta equilibrada adelanta la primera instalación a 192,3 s sin desplazamientos. Se prioriza medir el recorrido real antes de ajustar. Las 35 mediciones y amortizaciones están en [TESTING.md](TESTING.md).
 
+### Extracción ambiental · fase 4 adelantada
+
+Tras alcanzar la etapa 3, el banco cobra una vez 800 de energía y 100 de materia por la herramienta de sesión. No exige las tres máquinas adicionales. Equiparla y recuperarla al reaparecer es gratis.
+
+| Tipo | Puntos | Energía base | Materia base | Extracción | Regeneración |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fragmento | 5 | 135 | 0 | 1,5 s | 20 s |
+| Cristal | 4 | 0 | 34 | 2,5 s | 32 s |
+| Inestable | 1 | 260 | 48 | 4 s | 75 s |
+
+[Survey](src/server/Rules/Survey.luau) define los parámetros por etapa. Para cada recurso se abona `floor(base × min(1500, 100 + 12L + 70N) / 100)`. L suma niveles de potencia, generación y las cuatro máquinas. N cuenta máquinas instaladas sin el auxiliar. El tope es 15 veces la base. El saldo, la refinería y los multiplicadores industriales no se aplican al botín. La energía recogida no carga el portal. La materia se suma directamente una vez con Amount, sin cambiar remanentes, débitos ni relojes industriales. Rigen los mismos límites de precisión que en los pulsos.
+
+El servidor reserva una extracción por sesión y comprueba la validez hasta el cobro. Cada punto se regenera por tiempo y exige salir del alcance después de cobrar para volver a usarlo. El taller y las tarifas anteriores se conservan. En las [simulaciones](TESTING.md), la ruta inmediata recupera ambos costes en 48,3 s y la mixta en 31 s. Se conservan los valores iniciales para probar el recorrido real.
+
 ### Representación económica
 
 [Amount](src/server/Rules/Amount.luau) conserva el cero y los valores desde 10⁻⁶ hasta menos de 10¹⁵ como números nativos. Los enteros en ese intervalo son exactos, sin tablas por pulso. Las fracciones ordinarias tienen el redondeo binario de Luau. Fuera de ese intervalo usa dos enteros, `m × 10^(e−14)`, con 10¹⁴ ≤ m < 10¹⁵ y exponente decimal entero entre −100 000 000 y +100 000 000. Hay 15 cifras significativas de almacenamiento. Las potencias admiten exponentes enteros de igual límite absoluto y pueden acumular error. Para las curvas actuales, el mayor error relativo observado cerca del nivel técnico fue 5,12 × 10⁻⁹.
@@ -74,7 +88,7 @@ Los valores iniciales coinciden con los adoptados. Las cinco rutas activas termi
 - Se comparan valores internos sin tolerancia. Diferencias de más de 16 órdenes se absorben al sumar o restar. Incluso con menos diferencia, una variación inferior a la resolución puede no mover el saldo. Si un cargo no lo mueve, se acumula como débito pendiente y participa en cada validación posterior. Es un importe sujeto a la misma precisión. Ante un empate aparente tras una compra se conserva lo que faltaba para pagar el nivel adicional.
 - La extracción usa deltas enteros antes de redondear saldos. El servidor fracciona liquidaciones extensas para que producción más remanente sea menor que 10¹⁵. Las tasas pueden ser fraccionarias y se abonan unidades enteras. Si en el futuro un solo evento supera ese rango habrá que separar el resto antes de redondear. Una ganancia diminuta puede dejar de cambiar los saldos gigantes, aunque siga contando para la extracción.
 - Se rechazan importes negativos, NaN, infinitos, formatos no canónicos, divisiones por cero y resultados fuera del dominio. Las operaciones inválidas del módulo fallan con una aserción. El servidor filtra entradas de red antes de calcular y nunca acepta importes del jugador.
-- La red lleva números o pares `{m,e}` y niveles confirmados. La versión 3 conserva los datos de v2, bases, niveles, fracciones y fases de los relojes en la última liquidación. v1 se convierte a etapa 1 o 2. v2 conserva el extractor ya adquirido sin conceder equipos nuevos. Se rechazan bases repetidas, identificadores, fases y niveles inválidos. Sin DataStore ni producción desconectado.
+- La red lleva números o pares `{m,e}` y niveles confirmados. La versión 4 añade propiedad, primera extracción, tiempos restantes y último punto pendiente de abandonar. No restaura una extracción en curso. Las versiones 1–3 empiezan sin herramienta. La versión 3 conserva los datos de v2, bases, niveles, fracciones y fases de los relojes en la última liquidación. v1 se convierte a etapa 1 o 2. v2 conserva el extractor ya adquirido sin conceder equipos nuevos. Se rechazan bases repetidas, identificadores, fases y niveles inválidos. Sin DataStore ni producción desconectado.
 - `Amount.format` comparte abreviaturas en inglés y español. Usa K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc, Ud, Dd, Td, Qad y Qid hasta 10⁴⁸, con unas tres cifras y salto al sufijo siguiente al redondear. Desde 10⁵¹ usa notación científica. El modo detallado permite leer niveles y beneficios con más cifras. El texto nunca determina la solvencia.
 
 ### Compras repetibles

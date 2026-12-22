@@ -12,3 +12,5 @@ Los seis audios figuran como gratuitos en Creator Store. Se verificaron los ID, 
 | Generator | [Machine Hum · 1842359866](https://create.roblox.com/store/asset/1842359866) | APMOfficial | 0,12 | Bucle 40,53 s en AutoCore, hasta 22 studs |
 
 Los ID están en `default.project.json` bajo SoundService → PortalAudio. Volúmenes, regiones, bucles y distancias en `src/client/Audio.luau`. Si un recurso deja de estar disponible, selecciona un audio autorizado en Creator Store, copia su ID en Asset dentro del proyecto Rojo, comprueba los recortes y repite las pruebas. No se requieren modelos ni texturas externas.
+
+El extractor portátil reutiliza Pulse al iniciar, Generator durante el haz y Extract al absorber. Son copias locales independientes bajo Efectos, con velocidades 1,38 / 1 / 0,72 para fragmento, cristal e inestable. Sin IDs adicionales. Quedan pendientes en Play la mezcla, el corte al cancelar y el contraste entre tipos.

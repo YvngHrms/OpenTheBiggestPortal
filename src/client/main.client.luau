@@ -21,7 +21,7 @@ for _, name in {"Seal", "Meter", "Pulse", "Upgrade", "AutoCore", "AutoLens", "Pu
 end
 local effects, showCharge = Lab.decorate(lab)
 local updatePortal, animate = Portal.create(effects, lab)
-local render = Hud.create(player:WaitForChild("PlayerGui"), lab, Lab.reach, function(action, ...)
+local render,surveyEvent,surveyStep = Hud.create(player:WaitForChild("PlayerGui"), lab, Lab.reach, function(action, ...)
 	remote:FireServer(action, ...)
 end)
 
@@ -30,6 +30,7 @@ industrialUpdate,industrialStep=require(script.Parent:WaitForChild("IndustryEffe
 local animation=RunService.PreRender:Connect(function(dt)
 	animate(dt)
 	industrialStep(dt)
+	surveyStep(dt)
 end)
 lab.Destroying:Connect(function()
 	animation:Disconnect()
@@ -39,7 +40,11 @@ end)
 task.spawn(Audio.start, lab)
 script.Destroying:Connect(Audio.stop)
 local previous
-remote.OnClientEvent:Connect(function(state, action, id)
+remote.OnClientEvent:Connect(function(state, action, id, extra, reward)
+	if action=='Scan' or action=='Cancel' or action=='Rejected' then
+		surveyEvent(action,id)
+		return
+	end
 	if not Pricing.validSnapshot(state) then return end
 	local extracted = previous ~= nil and A.compare(state.awarded, 0) > 0
 	if action=="Evolve" and (not previous or previous.level>=state.level) then return end
@@ -48,10 +53,10 @@ remote.OnClientEvent:Connect(function(state, action, id)
 	if machine and (not previous or state.ranks[id]==previous.ranks[id]) then return end
 	industrialUpdate(state,action,id)
 	previous = state
-	render(state, action, id)
+	render(state, action, id, extra, reward)
 	showCharge(state.charge / state.threshold)
 	updatePortal(state.level, extracted, action == "Pulse",state,action)
-	local purchase = Pricing.items[action] ~= nil or action == "Craft" or action == "Evolve"
+	local purchase = action=="Forge" or Pricing.items[action] ~= nil or action == "Craft" or action == "Evolve"
 	Audio.confirm(state.level, extracted and not purchase and not machine, if machine then machine.sound elseif purchase then "Upgrade" else action)
 end)
 

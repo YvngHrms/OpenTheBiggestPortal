@@ -3,6 +3,8 @@
 local A = require("./Rules/Amount")
 local Pricing = require("./Rules/Pricing")
 local I = require("./Rules/Industry")
+local Survey=require("./Rules/Survey")
+local Harvest=require("./Harvest")
 local Economy = {}
 
 local Rules = require("./Rules/Progression")
@@ -34,6 +36,7 @@ function Economy.new()
 		matterDebit = 0 :: A.Value, direct = 0 :: A.Value,
 		levels = levels,
 		lastAuto = 0, observed = 0,
+		portable=false, discovered=false, field=Harvest.new(),
 		nextPulse = 0,
 		nextUpgrade = 0,
 		nextSync = 0,
@@ -78,7 +81,9 @@ end
 function Economy.serialize(state: Session)
 	local at=state.observed
 	return {
-		version = 3, slots=table.clone(state.slots), ranks=table.clone(state.ranks),
+		version = 4, portable=state.portable, discovered=state.discovered,
+		cooldowns=Harvest.remaining(state.field,at), depart=state.field.depart,
+		 slots=table.clone(state.slots), ranks=table.clone(state.ranks),
 		energyPart=state.energyPart, matterPart=state.matterPart,
 		autoPhase=if state.stage>=2 then math.max(0,at-state.lastAuto) else 0,
 		extractPhase=if state.installed then math.max(0,at-state.lastExtraction) else 0,
@@ -91,7 +96,7 @@ end
 
 -- Trusted storage boundary only. No clock, client offers or offline income.
 function Economy.deserialize(data: any, now: number): Session
-	assert(type(data) == "table" and (data.version == 1 or data.version == 2 or data.version == 3))
+	assert(type(data) == "table" and (data.version == 1 or data.version == 2 or data.version == 3 or data.version == 4))
 	assert(now >= 0 and now < math.huge)
 	local state = Economy.new()
 	if data.version == 1 then
@@ -120,7 +125,7 @@ function Economy.deserialize(data: any, now: number): Session
 	assert(A.equal(A.sub(state.matter,state.matterDebit),state.matter))
 	state.observed=now
 	state.charge, state.lastAuto, state.lastExtraction = data.charge, now, now
-	if data.version==3 then
+	if data.version>=3 then
 		assert(I.valid(state.stage,state.installed,data.slots,data.ranks))
 		state.slots,state.ranks=table.clone(data.slots),table.clone(data.ranks)
 		local function bounded(value:any, limit:number, integral:boolean):number
@@ -137,11 +142,26 @@ function Economy.deserialize(data: any, now: number): Session
 	elseif state.installed then
 		state.slots.Auxiliary,state.ranks.Auxiliary="East",0
 	end
+	if data.version==4 then
+		assert(type(data.portable)=="boolean" and type(data.discovered)=="boolean")
+		assert(not data.portable or state.stage>=Survey.tool.requires)
+		assert(not data.discovered or data.portable)
+		assert(data.depart==0 or (data.discovered and Survey.valid(data.depart)))
+		assert(type(data.cooldowns)=="table" and getmetatable(data.cooldowns)==nil)
+		for key in data.cooldowns do assert(Survey.valid(key)) end
+		for i,p in Survey.sites do
+			local t=data.cooldowns[i]
+			assert(type(t)=="number" and t>=0 and t<=Survey.types[p.kind].regen and (data.discovered or t==0))
+			state.field.ready[i]=now+t
+		end
+		state.portable,state.discovered,state.field.depart=data.portable,data.discovered,data.depart
+	end
 	return state
 end
 
 function Economy.snapshot(state: Session)
 	return {
+		portable=state.portable, discovered=state.discovered, depart=state.field.depart,
 		energy = A.serialize(state.energy), matter = A.serialize(state.matter),
 		debit = A.serialize(state.debit), levels = table.clone(state.levels),
 		charge = state.charge, threshold = EXTRACTION_COST, awarded = state.awarded,
@@ -295,6 +315,19 @@ end
 -- No balances, targets, timestamps or quantities are accepted over the remote.
 function Economy.request(state: Session, now: number, action: unknown, ...: unknown): boolean
 	if type(action) ~= "string" or not (now >= 0 and now < math.huge) then return false end
+	if action=="Forge" then
+		local tool=Survey.tool
+		if select("#",...)~=0 or state.portable or state.stage~=tool.requires or not state.installed
+			or now<state.nextUpgrade or not I.valid(state.stage,state.installed,state.slots,state.ranks)
+			or not Pricing.payable(state.energy,state.debit,tool.energy)
+			or not Pricing.payable(state.matter,state.matterDebit,tool.matter) then return false end
+		local e,d=spend(state.energy,state.debit,tool.energy)
+		local m,md=spend(state.matter,state.matterDebit,tool.matter)
+		state.energy,state.debit,state.matter,state.matterDebit=e,d,m,md
+		state.portable,state.awarded,state.direct=true,0,0
+		state.nextUpgrade=now+PURCHASE_INTERVAL
+		return true
+	end
 	if action=="Install" or action=="Tune" then
 		if select("#",...)~=2 then return false end
 		local id,choice=...

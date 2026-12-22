@@ -12,11 +12,17 @@ Cada jugador empieza operando una pequeña máquina. Genera energía, amplía el
 | Dimensional Matter · Materia dimensional | Extracciones | Fabricación y máquinas |
 | Essence · Esencia | Ascensión | Mejoras permanentes |
 
+## Diseño intuitivo y aprendizaje visual
+
+Fácil de aprender y difícil de dominar. Al aparecer, el jugador debe reconocer un objeto útil, probarlo y ver una consecuencia inmediata. Presentar un objetivo próximo con una señal física y un ejemplo del resultado. Introducir cada alternativa al desbloquearla, mantener las inversiones libres y reservar los detalles estratégicos para las estaciones. Reducir pasos y recorridos sin quitar profundidad económica.
+
+Cada acción principal debe entenderse por su forma, movimiento y contexto, incluso sin sonido o sin distinguir colores. Comprobar la comprensión con personas nuevas sin explicarles previamente el recorrido.
+
 ## Mundo e interacción
 
 Experiencia 3D en tercera persona con el avatar R15 del jugador, cámara y controles nativos. Se puede caminar, correr, saltar y acercarse a una máquina para utilizarla. El HUD acompaña la exploración. La ampliación debe verse físicamente en el laboratorio de cada propietario.
 
-El mundo previsto conectará una zona central multijugador con parcelas personales, estaciones físicas de mejora, tiendas físicas con interfaz comercial, museo de artefactos, clasificaciones y un megaportal cooperativo. Las herramientas de extracción permitirán recolectar recursos en el entorno. Los portales desbloqueados darán acceso a seis dimensiones explorables.
+El mundo previsto conectará una zona central multijugador con parcelas personales, estaciones físicas de mejora, tiendas físicas con interfaz comercial, museo de artefactos, clasificaciones y un megaportal cooperativo. Los portales desbloqueados darán acceso a seis dimensiones explorables.
 
 ## Primer experimento jugable
 
@@ -39,6 +45,14 @@ Al alcanzar el Portal experimental, el banco derecho abre el catálogo. Las tres
 La turbina alimenta la red. La refinería recibe materia del colector y del extractor. El estabilizador amplifica la producción energética. Los conductos activos unen equipos reales y la orientación sugiere acciones sin bloquear otras inversiones. Al completar las tres bases queda disponible la optimización de las cuatro máquinas. Esta instalación básica precede a la instalación avanzada de varias horas.
 
 Medir más adelante primera fabricación industrial, primera mejora individual, orden de montaje, intervalos y primera instalación completa. No se emiten eventos por ciclo. La presentación de cada modelo está separada del rendimiento económico para permitir futuras variantes visuales.
+
+## Exploración de la cuenca · revisión en Studio pendiente
+
+Al alcanzar el Portal experimental aparecen diez anomalías en la parcela propia. El taller ofrece un extractor dimensional portátil como alternativa a invertir en las máquinas. Se equipa desde la mochila nativa y vuelve tras reaparecer. GroundGuide orienta hacia el primer fragmento y se retira al acercarse. Tras el primer cobro el jugador elige su ruta sin indicadores de recursos lejanos.
+
+A 12 studs o menos, una pulsación de R, Y de mando o el aviso táctil/clicable inicia la extracción. Repetir cancela. Se puede caminar mientras los fragmentos se separan y convergen en el emisor. Alejarse, desequipar o morir interrumpe el proceso. Los fragmentos turquesa aportan energía, los cristales violetas aportan materia y la anomalía de núcleo orbital aporta ambas. Las máquinas siguen funcionando.
+
+Hitos futuros de analítica nativa — fabricación de la herramienta, primera extracción, tipos descubiertos y frecuencia agregada. Sin telemetría en este bloque.
 
 ## Dirección a largo plazo
 

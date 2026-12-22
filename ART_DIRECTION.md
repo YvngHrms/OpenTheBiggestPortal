@@ -51,3 +51,10 @@ Paneles compactos, tipografía jerárquica, iconos legibles y progreso visible. 
 Música ambiental electrónica, espacial y relajante. Distinguir portales, extracción, máquinas, compras, evoluciones, interacciones, ascensiones y descubrimientos. Reservar intensidad y amplitud para hitos. Centralizar audio autorizado.
 
 Componer con módulos y paletas configurables. Anclar geometría estática, limitar colisiones y sombras, reutilizar efectos locales y reducir actividad a distancia. Presupuestar partículas para móvil. La calidad gráfica nunca cambia la economía ni las recompensas.
+
+## Lenguaje visual de interacción
+
+- Usar las mismas siluetas de [Signs](src/client/Signs.luau) en el mundo y los paneles. Rayo azul para energía, cristal violeta para materia, rotor turquesa para producción, martillo para fabricar, flecha para mejorar y marco para evolucionar. Candado para bloqueo y marca de verificación para cumplimiento. Acompañar con texto breve cuando haga falta.
+- Priorizar saldo, etapa y una acción próxima. Revelar recursos y tasas al descubrirlos. Mostrar los requisitos independientes por separado y destacar la estación solo al poder actuar. Conservar precios, niveles, comparaciones y compras múltiples en el contexto de la decisión.
+- Un pulso mueve energía al núcleo. La producción ordinaria anima mecanismos y agrupa cifras. La extracción atrae fragmentos. Una construcción enciende la instalación desde la base. Reservar ondas y cambios de silueta para evoluciones confirmadas.
+- Mantener libre el centro de la cámara. Limitar los indicadores espaciales y reutilizar las piezas. Evitar destellos agresivos y movimientos de cámara forzados. Comprobar formas y contraste sin sonido, a baja calidad y en ambos idiomas.
